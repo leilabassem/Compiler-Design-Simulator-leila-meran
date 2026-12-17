@@ -1,0 +1,1291 @@
+[
+ {
+  "name": "bonus_01_fold_propagate.c",
+  "source": "// EXPECT: ok\n// PURPOSE: constant folding + propagation + copy propagation + algebraic simplification + DCE\nint a = 2 + 3 * 4;\nint b = a * 1 + 0;\nint c = b + (10 - 4) * 2;\nfloat f = 1;\nf = f * 1 + 2 * 3;\nint z = -(8 / 2);\n",
+  "expect": "ok",
+  "actual": "ok",
+  "purpose": "constant folding + propagation + copy propagation + algebraic simplification + DCE",
+  "diagnostics": [],
+  "equivalent": true,
+  "passed": true,
+  "tac": [
+   "t1 = 3 * 4",
+   "t2 = 2 + t1",
+   "a = t2",
+   "t3 = a * 1",
+   "t4 = t3 + 0",
+   "b = t4",
+   "t5 = 10 - 4",
+   "t6 = t5 * 2",
+   "t7 = b + t6",
+   "c = t7",
+   "f = 1",
+   "t8 = f * 1",
+   "t9 = 2 * 3",
+   "t10 = t8 + t9",
+   "f = t10",
+   "t11 = 8 / 2",
+   "t12 = -t11",
+   "z = t12"
+  ],
+  "opt": [
+   "a = 14",
+   "b = 14",
+   "c = 26",
+   "f = 1.0",
+   "f = 7.0",
+   "z = -4"
+  ],
+  "opt_log": [
+   [
+    "Constant folding",
+    "t1 = 3 * 4",
+    "t1 = 12"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t2 = 2 + t1",
+    "t2 = 14"
+   ],
+   [
+    "Constant propagation",
+    "a = t2",
+    "a = 14"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t3 = a * 1",
+    "t3 = 14"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t4 = t3 + 0",
+    "t4 = 14"
+   ],
+   [
+    "Constant propagation",
+    "b = t4",
+    "b = 14"
+   ],
+   [
+    "Constant folding",
+    "t5 = 10 - 4",
+    "t5 = 6"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t6 = t5 * 2",
+    "t6 = 12"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t7 = b + t6",
+    "t7 = 26"
+   ],
+   [
+    "Constant propagation",
+    "c = t7",
+    "c = 26"
+   ],
+   [
+    "Constant folding (int to float conversion)",
+    "f = 1",
+    "f = 1.0"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t8 = f * 1",
+    "t8 = 1.0"
+   ],
+   [
+    "Constant folding",
+    "t9 = 2 * 3",
+    "t9 = 6"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t10 = t8 + t9",
+    "t10 = 7.0"
+   ],
+   [
+    "Constant propagation",
+    "f = t10",
+    "f = 7.0"
+   ],
+   [
+    "Constant folding",
+    "t11 = 8 / 2",
+    "t11 = 4"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t12 = -t11",
+    "t12 = -4"
+   ],
+   [
+    "Constant propagation",
+    "z = t12",
+    "z = -4"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t1 = 12",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t2 = 14",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t3 = 14",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t4 = 14",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t5 = 6",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t6 = 12",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t7 = 26",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t8 = 1.0",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t9 = 6",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t10 = 7.0",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t11 = 4",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t12 = -4",
+    "(removed)"
+   ]
+  ],
+  "symbols": [
+   [
+    "a",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "b",
+    "int",
+    "global",
+    4
+   ],
+   [
+    "c",
+    "int",
+    "global",
+    5
+   ],
+   [
+    "f",
+    "float",
+    "global",
+    6
+   ],
+   [
+    "z",
+    "int",
+    "global",
+    8
+   ]
+  ],
+  "run": {
+   "a": 14,
+   "b": 14,
+   "c": 26,
+   "f": 7.0,
+   "z": -4
+  }
+ },
+ {
+  "name": "bonus_02_loop_optimise.c",
+  "source": "// EXPECT: ok\n// PURPOSE: 3AC for a loop with labels/jumps; optimiser keeps loop-carried values correct\nint i, s = 0, k = 3;\nfor (i = 0; i < 5; i = i + 1) {\n    s = s + i * k + 0;\n    k = k + 1;\n}\ns = s * 1;\n",
+  "expect": "ok",
+  "actual": "ok",
+  "purpose": "3AC for a loop with labels/jumps; optimiser keeps loop-carried values correct",
+  "diagnostics": [],
+  "equivalent": true,
+  "passed": true,
+  "tac": [
+   "s = 0",
+   "k = 3",
+   "i = 0",
+   "L1:",
+   "ifFalse i < 5 goto L2",
+   "t1 = i * k",
+   "t2 = s + t1",
+   "t3 = t2 + 0",
+   "s = t3",
+   "t4 = k + 1",
+   "k = t4",
+   "t5 = i + 1",
+   "i = t5",
+   "goto L1",
+   "L2:",
+   "t6 = s * 1",
+   "s = t6"
+  ],
+  "opt": [
+   "s = 0",
+   "k = 3",
+   "i = 0",
+   "L1:",
+   "ifFalse i < 5 goto L2",
+   "t1 = i * k",
+   "s = s + t1",
+   "k = k + 1",
+   "i = i + 1",
+   "goto L1",
+   "L2:"
+  ],
+  "opt_log": [
+   [
+    "Algebraic simplification",
+    "t3 = t2 + 0",
+    "t3 = t2"
+   ],
+   [
+    "Copy propagation",
+    "s = t3",
+    "s = t2"
+   ],
+   [
+    "Algebraic simplification",
+    "t6 = s * 1",
+    "t6 = s"
+   ],
+   [
+    "Dead-code elimination (self-copy)",
+    "s = t6",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t3 = t2",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t6 = s",
+    "(removed)"
+   ],
+   [
+    "Copy elimination",
+    "t2 = s + t1   ;   s = t2",
+    "s = s + t1"
+   ],
+   [
+    "Copy elimination",
+    "t4 = k + 1   ;   k = t4",
+    "k = k + 1"
+   ],
+   [
+    "Copy elimination",
+    "t5 = i + 1   ;   i = t5",
+    "i = i + 1"
+   ]
+  ],
+  "symbols": [
+   [
+    "i",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "s",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "k",
+    "int",
+    "global",
+    3
+   ]
+  ],
+  "run": {
+   "i": 5,
+   "s": 60,
+   "k": 8
+  }
+ },
+ {
+  "name": "bonus_03_constant_branch.c",
+  "source": "// EXPECT: ok\n// PURPOSE: constant loop condition is folded; a never-executed loop is removed as unreachable\nint x = 1, y = 0;\nfor (y = 5; 1 > 2; y = y + 1) {\n    x = x + 1;\n}\nx = x + y;\n",
+  "expect": "ok",
+  "actual": "ok",
+  "purpose": "constant loop condition is folded; a never-executed loop is removed as unreachable",
+  "diagnostics": [],
+  "equivalent": true,
+  "passed": true,
+  "tac": [
+   "x = 1",
+   "y = 0",
+   "y = 5",
+   "L1:",
+   "ifFalse 1 > 2 goto L2",
+   "t1 = x + 1",
+   "x = t1",
+   "t2 = y + 1",
+   "y = t2",
+   "goto L1",
+   "L2:",
+   "t3 = x + y",
+   "x = t3"
+  ],
+  "opt": [
+   "x = 1",
+   "y = 0",
+   "y = 5",
+   "L1:",
+   "L2:",
+   "x = x + y"
+  ],
+  "opt_log": [
+   [
+    "Constant folding (branch)",
+    "ifFalse 1 > 2 goto L2",
+    "goto L2"
+   ],
+   [
+    "Dead-code elimination (unreachable)",
+    "t1 = x + 1",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unreachable)",
+    "x = t1",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unreachable)",
+    "t2 = y + 1",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unreachable)",
+    "y = t2",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unreachable)",
+    "goto L1",
+    "(removed)"
+   ],
+   [
+    "Copy elimination",
+    "t3 = x + y   ;   x = t3",
+    "x = x + y"
+   ],
+   [
+    "Dead-code elimination (jump to next)",
+    "goto L2",
+    "(removed)"
+   ]
+  ],
+  "symbols": [
+   [
+    "x",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "y",
+    "int",
+    "global",
+    3
+   ]
+  ],
+  "run": {
+   "x": 6,
+   "y": 5
+  }
+ },
+ {
+  "name": "lexical_01_invalid_chars.c",
+  "source": "// EXPECT: lexical_error\n// PURPOSE: characters that are not part of the language\nint a = 5 @ 3;\nint b = a # 2;\n",
+  "expect": "lexical_error",
+  "actual": "lexical_error",
+  "purpose": "characters that are not part of the language",
+  "diagnostics": [
+   "[Lexical Error] line 3, col 11: Invalid character - character '@' (U+0040) is not part of the language",
+   "[Lexical Error] line 4, col 11: Invalid character - character '#' (U+0023) is not part of the language"
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": null,
+  "run": null
+ },
+ {
+  "name": "lexical_02_malformed_numbers.c",
+  "source": "// EXPECT: lexical_error\n// PURPOSE: malformed numeric constants\nint a = 12abc;\nfloat f = 3.;\nfloat g = 1.2.3;\n",
+  "expect": "lexical_error",
+  "actual": "lexical_error",
+  "purpose": "malformed numeric constants",
+  "diagnostics": [
+   "[Lexical Error] line 3, col 9: Malformed constant - '12abc' is not a valid number (digits followed by letters/underscore)",
+   "[Lexical Error] line 4, col 11: Malformed constant - '3.' is not a valid floating-point constant (expected digits '.' digits)",
+   "[Lexical Error] line 5, col 11: Malformed constant - '1.2.3' is not a valid floating-point constant (expected digits '.' digits)"
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": null,
+  "run": null
+ },
+ {
+  "name": "lexical_03_unterminated_comment.c",
+  "source": "// EXPECT: lexical_error\n// PURPOSE: comment that is never closed\nint a = 1;\n/* this comment never ends\na = a + 1;\n",
+  "expect": "lexical_error",
+  "actual": "lexical_error",
+  "purpose": "comment that is never closed",
+  "diagnostics": [
+   "[Lexical Error] line 4, col 1: Unterminated comment - comment opened with '/*' is never closed"
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": null,
+  "run": null
+ },
+ {
+  "name": "semantic_01_undeclared.c",
+  "source": "// EXPECT: semantic_error\n// PURPOSE: use of undeclared variables (in an expression and as an assignment target)\nint a = 1;\nb = a + 2;\na = a + c;\n",
+  "expect": "semantic_error",
+  "actual": "semantic_error",
+  "purpose": "use of undeclared variables (in an expression and as an assignment target)",
+  "diagnostics": [
+   "[Semantic Error] line 4, col 1: Undeclared variable - 'b' is assigned before being declared",
+   "[Semantic Error] line 5, col 9: Undeclared variable - 'c' is used but never declared"
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": [
+   [
+    "a",
+    "int",
+    "global",
+    3
+   ]
+  ],
+  "run": null
+ },
+ {
+  "name": "semantic_02_duplicate.c",
+  "source": "// EXPECT: semantic_error\n// PURPOSE: duplicate declaration in the same scope (but legal redeclaration in an inner block)\nint count = 0;\nfloat count = 1.5;\n{\n    int count = 9;\n}\n",
+  "expect": "semantic_error",
+  "actual": "semantic_error",
+  "purpose": "duplicate declaration in the same scope (but legal redeclaration in an inner block)",
+  "diagnostics": [
+   "[Semantic Error] line 4, col 7: Duplicate declaration - 'count' is already declared in scope 'global' (first declared at line 3, col 5)"
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": [
+   [
+    "count",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "count",
+    "int",
+    "block1",
+    6
+   ]
+  ],
+  "run": null
+ },
+ {
+  "name": "semantic_03_type_mismatch.c",
+  "source": "// EXPECT: semantic_error\n// PURPOSE: narrowing float -> int in an assignment and in an initialiser\nint n;\nfloat f = 2.5;\nn = f * 2;\nint m = 3.14;\n",
+  "expect": "semantic_error",
+  "actual": "semantic_error",
+  "purpose": "narrowing float -> int in an assignment and in an initialiser",
+  "diagnostics": [
+   "[Semantic Error] line 5, col 1: Type mismatch - cannot assign a float expression to int variable 'n' (narrowing conversion)",
+   "[Semantic Error] line 6, col 5: Type mismatch - cannot initialise int variable 'm' with a float expression (narrowing conversion)"
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": [
+   [
+    "n",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "f",
+    "float",
+    "global",
+    4
+   ],
+   [
+    "m",
+    "int",
+    "global",
+    6
+   ]
+  ],
+  "run": null
+ },
+ {
+  "name": "semantic_04_invalid_operands.c",
+  "source": "// EXPECT: semantic_error\n// PURPOSE: '%' with a float operand; division by a literal zero\nfloat f = 5.5;\nint a = 10, r;\nr = a % f;\nr = a / 0;\n",
+  "expect": "semantic_error",
+  "actual": "semantic_error",
+  "purpose": "'%' with a float operand; division by a literal zero",
+  "diagnostics": [
+   "[Semantic Error] line 5, col 7: Invalid operand type - operator '%' requires int operands but got int and float",
+   "[Semantic Error] line 6, col 7: Division by zero - right operand of '/' is the literal constant 0"
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": [
+   [
+    "f",
+    "float",
+    "global",
+    3
+   ],
+   [
+    "a",
+    "int",
+    "global",
+    4
+   ],
+   [
+    "r",
+    "int",
+    "global",
+    4
+   ]
+  ],
+  "run": null
+ },
+ {
+  "name": "semantic_05_loop_errors.c",
+  "source": "// EXPECT: semantic_error\n// PURPOSE: semantic errors inside a for-loop header and body (undeclared loop var, float -> int in update)\nint s = 0;\nfloat step = 0.5;\nfor (i = 0; i < 10; s = s + step) {\n    s = s + 1;\n}\n",
+  "expect": "semantic_error",
+  "actual": "semantic_error",
+  "purpose": "semantic errors inside a for-loop header and body (undeclared loop var, float -> int in update)",
+  "diagnostics": [
+   "[Semantic Error] line 5, col 6: Undeclared variable - 'i' is assigned before being declared",
+   "[Semantic Error] line 5, col 13: Undeclared variable - 'i' is used but never declared",
+   "[Semantic Error] line 5, col 21: Type mismatch - cannot assign a float expression to int variable 's' (narrowing conversion)"
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": [
+   [
+    "s",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "step",
+    "float",
+    "global",
+    4
+   ]
+  ],
+  "run": null
+ },
+ {
+  "name": "semantic_06_warnings_only.c",
+  "source": "// EXPECT: ok\n// PURPOSE: warnings are not errors - uninitialised read and float equality comparison\nint u, v = 2;\nfloat f = 0.1;\nv = u + v;\nfor (f = 0.0; f != 1.0; f = f + 0.5) {\n    v = v + 1;\n}\n",
+  "expect": "ok",
+  "actual": "ok",
+  "purpose": "warnings are not errors - uninitialised read and float equality comparison",
+  "diagnostics": [
+   "[Semantic Warning] line 5, col 5: Uninitialized variable - 'u' is read before it is given a value",
+   "[Semantic Warning] line 6, col 17: Float comparison - comparing floating-point values with '!=' may be unreliable"
+  ],
+  "equivalent": true,
+  "passed": true,
+  "tac": [
+   "v = 2",
+   "f = 0.1",
+   "t1 = u + v",
+   "v = t1",
+   "f = 0.0",
+   "L1:",
+   "ifFalse f != 1.0 goto L2",
+   "t2 = v + 1",
+   "v = t2",
+   "t3 = f + 0.5",
+   "f = t3",
+   "goto L1",
+   "L2:"
+  ],
+  "opt": [
+   "v = 2",
+   "f = 0.1",
+   "v = u + 2",
+   "f = 0.0",
+   "L1:",
+   "ifFalse f != 1.0 goto L2",
+   "v = v + 1",
+   "f = f + 0.5",
+   "goto L1",
+   "L2:"
+  ],
+  "opt_log": [
+   [
+    "Constant propagation",
+    "t1 = u + v",
+    "t1 = u + 2"
+   ],
+   [
+    "Copy elimination",
+    "t1 = u + 2   ;   v = t1",
+    "v = u + 2"
+   ],
+   [
+    "Copy elimination",
+    "t2 = v + 1   ;   v = t2",
+    "v = v + 1"
+   ],
+   [
+    "Copy elimination",
+    "t3 = f + 0.5   ;   f = t3",
+    "f = f + 0.5"
+   ]
+  ],
+  "symbols": [
+   [
+    "u",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "v",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "f",
+    "float",
+    "global",
+    4
+   ]
+  ],
+  "run": {
+   "u": 0,
+   "v": 4,
+   "f": 1.0
+  }
+ },
+ {
+  "name": "syntax_01_missing_semicolon.c",
+  "source": "// EXPECT: syntax_error\n// PURPOSE: missing ';' after a declaration\nint a = 5\nint b = 6;\n",
+  "expect": "syntax_error",
+  "actual": "syntax_error",
+  "purpose": "missing ';' after a declaration",
+  "diagnostics": [
+   "[Syntax Error] line 4, col 1: unexpected 'int' while parsing <TermP>; expected one of: '!=', '%', ')', '*', '+', ',', '-', '/', ';', '<', '<=', '==', '>', '>='.  Hint: a ';' may be missing at the end of line 3."
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": null,
+  "run": null
+ },
+ {
+  "name": "syntax_02_unmatched_paren.c",
+  "source": "// EXPECT: syntax_error\n// PURPOSE: unmatched '(' in an arithmetic expression\nint a = 1, b = 2, c;\nc = (a + b * 2;\n",
+  "expect": "syntax_error",
+  "actual": "syntax_error",
+  "purpose": "unmatched '(' in an arithmetic expression",
+  "diagnostics": [
+   "[Syntax Error] line 4, col 15: expected ')' but found ';' (after '2' on line 4)"
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": null,
+  "run": null
+ },
+ {
+  "name": "syntax_03_bad_for_header.c",
+  "source": "// EXPECT: syntax_error\n// PURPOSE: malformed for-loop header (commas instead of semicolons)\nint i, s = 0;\nfor (i = 0, i < 5, i = i + 1) {\n    s = s + i;\n}\n",
+  "expect": "syntax_error",
+  "actual": "syntax_error",
+  "purpose": "malformed for-loop header (commas instead of semicolons)",
+  "diagnostics": [
+   "[Syntax Error] line 4, col 11: expected ';' but found ',' (after '0' on line 4)"
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": null,
+  "run": null
+ },
+ {
+  "name": "syntax_04_missing_brace.c",
+  "source": "// EXPECT: syntax_error\n// PURPOSE: missing closing '}' - error detected at end of input\nint i, s = 0;\nfor (i = 0; i < 5; i = i + 1) {\n    s = s + i;\n",
+  "expect": "syntax_error",
+  "actual": "syntax_error",
+  "purpose": "missing closing '}' - error detected at end of input",
+  "diagnostics": [
+   "[Syntax Error] line 6, col 1: expected '}' but found end of input (after ';' on line 5)"
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": null,
+  "run": null
+ },
+ {
+  "name": "syntax_05_missing_operand.c",
+  "source": "// EXPECT: syntax_error\n// PURPOSE: operator without a right operand\nint x;\nx = 3 + ;\n",
+  "expect": "syntax_error",
+  "actual": "syntax_error",
+  "purpose": "operator without a right operand",
+  "diagnostics": [
+   "[Syntax Error] line 4, col 9: unexpected ';' while parsing <Term>; expected one of: '(', '-', floating constant, identifier, integer constant."
+  ],
+  "equivalent": null,
+  "passed": true,
+  "tac": null,
+  "opt": null,
+  "opt_log": null,
+  "symbols": null,
+  "run": null
+ },
+ {
+  "name": "valid_01_basic_for.c",
+  "source": "// EXPECT: ok\n// PURPOSE: baseline program - declarations, arithmetic, assignment and a for loop\nint i, sum = 0;\nfor (i = 1; i <= 10; i = i + 1) {\n    sum = sum + i;\n}\n",
+  "expect": "ok",
+  "actual": "ok",
+  "purpose": "baseline program - declarations, arithmetic, assignment and a for loop",
+  "diagnostics": [],
+  "equivalent": true,
+  "passed": true,
+  "tac": [
+   "sum = 0",
+   "i = 1",
+   "L1:",
+   "ifFalse i <= 10 goto L2",
+   "t1 = sum + i",
+   "sum = t1",
+   "t2 = i + 1",
+   "i = t2",
+   "goto L1",
+   "L2:"
+  ],
+  "opt": [
+   "sum = 0",
+   "i = 1",
+   "L1:",
+   "ifFalse i <= 10 goto L2",
+   "sum = sum + i",
+   "i = i + 1",
+   "goto L1",
+   "L2:"
+  ],
+  "opt_log": [
+   [
+    "Copy elimination",
+    "t1 = sum + i   ;   sum = t1",
+    "sum = sum + i"
+   ],
+   [
+    "Copy elimination",
+    "t2 = i + 1   ;   i = t2",
+    "i = i + 1"
+   ]
+  ],
+  "symbols": [
+   [
+    "i",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "sum",
+    "int",
+    "global",
+    3
+   ]
+  ],
+  "run": {
+   "i": 11,
+   "sum": 55
+  }
+ },
+ {
+  "name": "valid_02_precedence_nested.c",
+  "source": "// EXPECT: ok\n// PURPOSE: operator precedence, parentheses, unary minus, % on ints, nested for loops and blocks\nint a = 7, b = 3, r;\nr = a + b * 2 - (a - b) % 3;\nr = -(r + 1) * 2;\nint i, j, count = 0;\nfor (i = 0; i < 3; i = i + 1)\n    for (j = 0; j < 3; j = j + 1) {\n        count = count + i * j;\n    }\n",
+  "expect": "ok",
+  "actual": "ok",
+  "purpose": "operator precedence, parentheses, unary minus, % on ints, nested for loops and blocks",
+  "diagnostics": [],
+  "equivalent": true,
+  "passed": true,
+  "tac": [
+   "a = 7",
+   "b = 3",
+   "t1 = b * 2",
+   "t2 = a + t1",
+   "t3 = a - b",
+   "t4 = t3 % 3",
+   "t5 = t2 - t4",
+   "r = t5",
+   "t6 = r + 1",
+   "t7 = -t6",
+   "t8 = t7 * 2",
+   "r = t8",
+   "count = 0",
+   "i = 0",
+   "L1:",
+   "ifFalse i < 3 goto L2",
+   "j = 0",
+   "L3:",
+   "ifFalse j < 3 goto L4",
+   "t9 = i * j",
+   "t10 = count + t9",
+   "count = t10",
+   "t11 = j + 1",
+   "j = t11",
+   "goto L3",
+   "L4:",
+   "t12 = i + 1",
+   "i = t12",
+   "goto L1",
+   "L2:"
+  ],
+  "opt": [
+   "a = 7",
+   "b = 3",
+   "r = 12",
+   "r = -26",
+   "count = 0",
+   "i = 0",
+   "L1:",
+   "ifFalse i < 3 goto L2",
+   "j = 0",
+   "L3:",
+   "ifFalse j < 3 goto L4",
+   "t9 = i * j",
+   "count = count + t9",
+   "j = j + 1",
+   "goto L3",
+   "L4:",
+   "i = i + 1",
+   "goto L1",
+   "L2:"
+  ],
+  "opt_log": [
+   [
+    "Constant propagation + Constant folding",
+    "t1 = b * 2",
+    "t1 = 6"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t2 = a + t1",
+    "t2 = 13"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t3 = a - b",
+    "t3 = 4"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t4 = t3 % 3",
+    "t4 = 1"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t5 = t2 - t4",
+    "t5 = 12"
+   ],
+   [
+    "Constant propagation",
+    "r = t5",
+    "r = 12"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t6 = r + 1",
+    "t6 = 13"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t7 = -t6",
+    "t7 = -13"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t8 = t7 * 2",
+    "t8 = -26"
+   ],
+   [
+    "Constant propagation",
+    "r = t8",
+    "r = -26"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t1 = 6",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t2 = 13",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t3 = 4",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t4 = 1",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t5 = 12",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t6 = 13",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t7 = -13",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t8 = -26",
+    "(removed)"
+   ],
+   [
+    "Copy elimination",
+    "t10 = count + t9   ;   count = t10",
+    "count = count + t9"
+   ],
+   [
+    "Copy elimination",
+    "t11 = j + 1   ;   j = t11",
+    "j = j + 1"
+   ],
+   [
+    "Copy elimination",
+    "t12 = i + 1   ;   i = t12",
+    "i = i + 1"
+   ]
+  ],
+  "symbols": [
+   [
+    "a",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "b",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "r",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "i",
+    "int",
+    "global",
+    6
+   ],
+   [
+    "j",
+    "int",
+    "global",
+    6
+   ],
+   [
+    "count",
+    "int",
+    "global",
+    6
+   ]
+  ],
+  "run": {
+   "a": 7,
+   "b": 3,
+   "r": -26,
+   "i": 3,
+   "j": 3,
+   "count": 9
+  }
+ },
+ {
+  "name": "valid_03_float_mixed.c",
+  "source": "// EXPECT: ok\n// PURPOSE: float/int mixing (int widens to float), multiple declarators, float loop condition\nfloat x = 0.5, step = 1.25, total = 0;\nint n = 4, k;\nfor (k = 0; k < n; k = k + 1) {\n    total = total + x * step / 2;\n    x = x + 1;\n}\ntotal = total + n;\n",
+  "expect": "ok",
+  "actual": "ok",
+  "purpose": "float/int mixing (int widens to float), multiple declarators, float loop condition",
+  "diagnostics": [],
+  "equivalent": true,
+  "passed": true,
+  "tac": [
+   "x = 0.5",
+   "step = 1.25",
+   "total = 0",
+   "n = 4",
+   "k = 0",
+   "L1:",
+   "ifFalse k < n goto L2",
+   "t1 = x * step",
+   "t2 = t1 / 2",
+   "t3 = total + t2",
+   "total = t3",
+   "t4 = x + 1",
+   "x = t4",
+   "t5 = k + 1",
+   "k = t5",
+   "goto L1",
+   "L2:",
+   "t6 = total + n",
+   "total = t6"
+  ],
+  "opt": [
+   "x = 0.5",
+   "step = 1.25",
+   "total = 0.0",
+   "n = 4",
+   "k = 0",
+   "L1:",
+   "ifFalse k < n goto L2",
+   "t1 = x * step",
+   "t2 = t1 / 2",
+   "total = total + t2",
+   "x = x + 1",
+   "k = k + 1",
+   "goto L1",
+   "L2:",
+   "total = total + n"
+  ],
+  "opt_log": [
+   [
+    "Constant folding (int to float conversion)",
+    "total = 0",
+    "total = 0.0"
+   ],
+   [
+    "Copy elimination",
+    "t3 = total + t2   ;   total = t3",
+    "total = total + t2"
+   ],
+   [
+    "Copy elimination",
+    "t4 = x + 1   ;   x = t4",
+    "x = x + 1"
+   ],
+   [
+    "Copy elimination",
+    "t5 = k + 1   ;   k = t5",
+    "k = k + 1"
+   ],
+   [
+    "Copy elimination",
+    "t6 = total + n   ;   total = t6",
+    "total = total + n"
+   ]
+  ],
+  "symbols": [
+   [
+    "x",
+    "float",
+    "global",
+    3
+   ],
+   [
+    "step",
+    "float",
+    "global",
+    3
+   ],
+   [
+    "total",
+    "float",
+    "global",
+    3
+   ],
+   [
+    "n",
+    "int",
+    "global",
+    4
+   ],
+   [
+    "k",
+    "int",
+    "global",
+    4
+   ]
+  ],
+  "run": {
+   "x": 4.5,
+   "step": 1.25,
+   "total": 9.0,
+   "n": 4,
+   "k": 4
+  }
+ },
+ {
+  "name": "valid_04_scopes_shadowing.c",
+  "source": "// EXPECT: ok\n// PURPOSE: block scopes - the same name may be redeclared in an inner block (shadowing)\nint x = 1;\n{\n    int x = 5;\n    x = x + 1;\n}\nx = x + 10;\n",
+  "expect": "ok",
+  "actual": "ok",
+  "purpose": "block scopes - the same name may be redeclared in an inner block (shadowing)",
+  "diagnostics": [],
+  "equivalent": true,
+  "passed": true,
+  "tac": [
+   "x = 1",
+   "x_1 = 5",
+   "t1 = x_1 + 1",
+   "x_1 = t1",
+   "t2 = x + 10",
+   "x = t2"
+  ],
+  "opt": [
+   "x = 1",
+   "x_1 = 5",
+   "x_1 = 6",
+   "x = 11"
+  ],
+  "opt_log": [
+   [
+    "Constant propagation + Constant folding",
+    "t1 = x_1 + 1",
+    "t1 = 6"
+   ],
+   [
+    "Constant propagation",
+    "x_1 = t1",
+    "x_1 = 6"
+   ],
+   [
+    "Constant propagation + Constant folding",
+    "t2 = x + 10",
+    "t2 = 11"
+   ],
+   [
+    "Constant propagation",
+    "x = t2",
+    "x = 11"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t1 = 6",
+    "(removed)"
+   ],
+   [
+    "Dead-code elimination (unused temp)",
+    "t2 = 11",
+    "(removed)"
+   ]
+  ],
+  "symbols": [
+   [
+    "x",
+    "int",
+    "global",
+    3
+   ],
+   [
+    "x",
+    "int",
+    "block1",
+    5
+   ]
+  ],
+  "run": {
+   "x": 11,
+   "x_1": 6
+  }
+ }
+]

@@ -1,0 +1,85 @@
+
+==============================================================================
+ SOURCE PROGRAM  (syntax_05_missing_operand.c)
+==============================================================================
+  1 | // EXPECT: syntax_error
+  2 | // PURPOSE: operator without a right operand
+  3 | int x;
+  4 | x = 3 + ;
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++---+------------+--------+------+-----+
+| # | Token type | Lexeme | Line | Col |
++---+------------+--------+------+-----+
+| 1 | KEYWORD    | int    | 3    | 1   |
+| 2 | IDENTIFIER | x      | 3    | 5   |
+| 3 | DELIMITER  | ;      | 3    | 6   |
+| 4 | IDENTIFIER | x      | 4    | 1   |
+| 5 | ASSIGN_OP  | =      | 4    | 3   |
+| 6 | INT_CONST  | 3      | 4    | 5   |
+| 7 | ARITH_OP   | +      | 4    | 7   |
+| 8 | DELIMITER  | ;      | 4    | 9   |
+| 9 | EOF        | <EOF>  | 5    | 1   |
++---+------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+-------+
+| Name | 1st line | 1st col | Uses | Lines |
++------+----------+---------+------+-------+
+| x    | 3        | 5       | 2    | 3,4   |
++------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → ε                          
+       => int x <DeclTail> ; <StmtList>
+  9. DeclTail → ε                          
+       => int x ; <StmtList>
+ 10. StmtList → Stmt StmtList              
+       => int x ; <Stmt> <StmtList>
+ 11. Stmt → Assign ;                       
+       => int x ; <Assign> ; <StmtList>
+ 12. Assign → id = Expr                    
+       => int x ; id = <Expr> ; <StmtList>
+ 13. Expr → Term ExprP                     
+       => int x ; x = <Term> <ExprP> ; <StmtList>
+ 14. Term → Factor TermP                   
+       => int x ; x = <Factor> <TermP> <ExprP> ; <StmtList>
+ 15. Factor → intconst                     
+       => int x ; x = intconst <TermP> <ExprP> ; <StmtList>
+ 16. TermP → ε                             
+       => int x ; x = 3 <ExprP> ; <StmtList>
+ 17. ExprP → + Term ExprP                  
+       => int x ; x = 3 + <Term> <ExprP> ; <StmtList>
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+[Syntax Error] line 4, col 9: unexpected ';' while parsing <Term>; expected one of: '(', '-', floating constant, identifier, integer constant.
+Parsing stopped at the first syntax error (semantic analysis skipped).

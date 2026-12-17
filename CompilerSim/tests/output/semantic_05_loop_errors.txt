@@ -1,0 +1,249 @@
+
+==============================================================================
+ SOURCE PROGRAM  (semantic_05_loop_errors.c)
+==============================================================================
+  1 | // EXPECT: semantic_error
+  2 | // PURPOSE: semantic errors inside a for-loop header and body (undeclared loop var, float -> int in update)
+  3 | int s = 0;
+  4 | float step = 0.5;
+  5 | for (i = 0; i < 10; s = s + step) {
+  6 |     s = s + 1;
+  7 | }
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+-------------+--------+------+-----+
+| #  | Token type  | Lexeme | Line | Col |
++----+-------------+--------+------+-----+
+| 1  | KEYWORD     | int    | 3    | 1   |
+| 2  | IDENTIFIER  | s      | 3    | 5   |
+| 3  | ASSIGN_OP   | =      | 3    | 7   |
+| 4  | INT_CONST   | 0      | 3    | 9   |
+| 5  | DELIMITER   | ;      | 3    | 10  |
+| 6  | KEYWORD     | float  | 4    | 1   |
+| 7  | IDENTIFIER  | step   | 4    | 7   |
+| 8  | ASSIGN_OP   | =      | 4    | 12  |
+| 9  | FLOAT_CONST | 0.5    | 4    | 14  |
+| 10 | DELIMITER   | ;      | 4    | 17  |
+| 11 | KEYWORD     | for    | 5    | 1   |
+| 12 | DELIMITER   | (      | 5    | 5   |
+| 13 | IDENTIFIER  | i      | 5    | 6   |
+| 14 | ASSIGN_OP   | =      | 5    | 8   |
+| 15 | INT_CONST   | 0      | 5    | 10  |
+| 16 | DELIMITER   | ;      | 5    | 11  |
+| 17 | IDENTIFIER  | i      | 5    | 13  |
+| 18 | REL_OP      | <      | 5    | 15  |
+| 19 | INT_CONST   | 10     | 5    | 17  |
+| 20 | DELIMITER   | ;      | 5    | 19  |
+| 21 | IDENTIFIER  | s      | 5    | 21  |
+| 22 | ASSIGN_OP   | =      | 5    | 23  |
+| 23 | IDENTIFIER  | s      | 5    | 25  |
+| 24 | ARITH_OP    | +      | 5    | 27  |
+| 25 | IDENTIFIER  | step   | 5    | 29  |
+| 26 | DELIMITER   | )      | 5    | 33  |
+| 27 | DELIMITER   | {      | 5    | 35  |
+| 28 | IDENTIFIER  | s      | 6    | 5   |
+| 29 | ASSIGN_OP   | =      | 6    | 7   |
+| 30 | IDENTIFIER  | s      | 6    | 9   |
+| 31 | ARITH_OP    | +      | 6    | 11  |
+| 32 | INT_CONST   | 1      | 6    | 13  |
+| 33 | DELIMITER   | ;      | 6    | 14  |
+| 34 | DELIMITER   | }      | 7    | 1   |
+| 35 | EOF         | <EOF>  | 8    | 1   |
++----+-------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+-------+
+| Name | 1st line | 1st col | Uses | Lines |
++------+----------+---------+------+-------+
+| s    | 3        | 5       | 5    | 3,5,6 |
+| step | 4        | 7       | 2    | 4,5   |
+| i    | 5        | 6       | 2    | 5     |
++------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → = Expr                     
+       => int s = <Expr> <DeclTail> ; <StmtList>
+  9. Expr → Term ExprP                     
+       => int s = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 10. Term → Factor TermP                   
+       => int s = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 11. Factor → intconst                     
+       => int s = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 12. TermP → ε                             
+       => int s = 0 <ExprP> <DeclTail> ; <StmtList>
+ 13. ExprP → ε                             
+       => int s = 0 <DeclTail> ; <StmtList>
+ 14. DeclTail → ε                          
+       => int s = 0 ; <StmtList>
+ 15. StmtList → Stmt StmtList              
+       => int s = 0 ; <Stmt> <StmtList>
+ 16. Stmt → Decl                           
+       => int s = 0 ; <Decl> <StmtList>
+ 17. Decl → Type DeclList ;                
+       => int s = 0 ; <Type> <DeclList> ; <StmtList>
+ 18. Type → float                          
+       => int s = 0 ; float <DeclList> ; <StmtList>
+ 19. DeclList → Declarator DeclTail        
+       => int s = 0 ; float <Declarator> <DeclTail> ; <StmtList>
+ 20. Declarator → id DeclInit              
+       => int s = 0 ; float id <DeclInit> <DeclTail> ; <StmtList>
+ 21. DeclInit → = Expr                     
+       => int s = 0 ; float step = <Expr> <DeclTail> ; <StmtList>
+ 22. Expr → Term ExprP                     
+       => int s = 0 ; float step = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 23. Term → Factor TermP                   
+       => int s = 0 ; float step = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 24. Factor → floatconst                   
+       => int s = 0 ; float step = floatconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 25. TermP → ε                             
+       => int s = 0 ; float step = 0.5 <ExprP> <DeclTail> ; <StmtList>
+ 26. ExprP → ε                             
+       => int s = 0 ; float step = 0.5 <DeclTail> ; <StmtList>
+ 27. DeclTail → ε                          
+       => int s = 0 ; float step = 0.5 ; <StmtList>
+ 28. StmtList → Stmt StmtList              
+       => int s = 0 ; float step = 0.5 ; <Stmt> <StmtList>
+ 29. Stmt → ForStmt                        
+       => int s = 0 ; float step = 0.5 ; <ForStmt> <StmtList>
+ 30. ForStmt → for ( ForInit ; Cond ; Assign ) Stmt
+       => int s = 0 ; float step = 0.5 ; for ( <ForInit> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 31. ForInit → Assign                      
+       => int s = 0 ; float step = 0.5 ; for ( <Assign> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 32. Assign → id = Expr                    
+       => int s = 0 ; float step = 0.5 ; for ( id = <Expr> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 33. Expr → Term ExprP                     
+       => int s = 0 ; float step = 0.5 ; for ( i = <Term> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 34. Term → Factor TermP                   
+       => int s = 0 ; float step = 0.5 ; for ( i = <Factor> <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 35. Factor → intconst                     
+       => int s = 0 ; float step = 0.5 ; for ( i = intconst <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 36. TermP → ε                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 37. ExprP → ε                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 38. Cond → Expr RelOp Expr                
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; <Expr> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 39. Expr → Term ExprP                     
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; <Term> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 40. Term → Factor TermP                   
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; <Factor> <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 41. Factor → id                           
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; id <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 42. TermP → ε                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 43. ExprP → ε                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 44. RelOp → <                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 45. Expr → Term ExprP                     
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < <Term> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 46. Term → Factor TermP                   
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < <Factor> <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 47. Factor → intconst                     
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < intconst <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 48. TermP → ε                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 49. ExprP → ε                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; <Assign> ) <Stmt> <StmtList>
+ 50. Assign → id = Expr                    
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; id = <Expr> ) <Stmt> <StmtList>
+ 51. Expr → Term ExprP                     
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = <Term> <ExprP> ) <Stmt> <StmtList>
+ 52. Term → Factor TermP                   
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+ 53. Factor → id                           
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = id <TermP> <ExprP> ) <Stmt> <StmtList>
+ 54. TermP → ε                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s <ExprP> ) <Stmt> <StmtList>
+ 55. ExprP → + Term ExprP                  
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + <Term> <ExprP> ) <Stmt> <StmtList>
+ 56. Term → Factor TermP                   
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+ 57. Factor → id                           
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + id <TermP> <ExprP> ) <Stmt> <StmtList>
+ 58. TermP → ε                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step <ExprP> ) <Stmt> <StmtList>
+ 59. ExprP → ε                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) <Stmt> <StmtList>
+ 60. Stmt → Block                          
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) <Block> <StmtList>
+ 61. Block → { StmtList }                  
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { <StmtList> } <StmtList>
+ 62. StmtList → Stmt StmtList              
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { <Stmt> <StmtList> } <StmtList>
+ 63. Stmt → Assign ;                       
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { <Assign> ; <StmtList> } <StmtList>
+ 64. Assign → id = Expr                    
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { id = <Expr> ; <StmtList> } <StmtList>
+ 65. Expr → Term ExprP                     
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { s = <Term> <ExprP> ; <StmtList> } <StmtList>
+ 66. Term → Factor TermP                   
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { s = <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 67. Factor → id                           
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { s = id <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 68. TermP → ε                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { s = s <ExprP> ; <StmtList> } <StmtList>
+ 69. ExprP → + Term ExprP                  
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { s = s + <Term> <ExprP> ; <StmtList> } <StmtList>
+ 70. Term → Factor TermP                   
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { s = s + <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 71. Factor → intconst                     
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { s = s + intconst <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 72. TermP → ε                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { s = s + 1 <ExprP> ; <StmtList> } <StmtList>
+ 73. ExprP → ε                             
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { s = s + 1 ; <StmtList> } <StmtList>
+ 74. StmtList → ε                          
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { s = s + 1 ; } <StmtList>
+ 75. StmtList → ε                          
+       => int s = 0 ; float step = 0.5 ; for ( i = 0 ; i < 10 ; s = s + step ) { s = s + 1 ; }
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+Syntax OK - the token stream is a valid sentence of the grammar.
+
+==============================================================================
+ SEMANTIC DIAGNOSTICS
+==============================================================================
+[Semantic Error] line 5, col 6: Undeclared variable - 'i' is assigned before being declared
+[Semantic Error] line 5, col 13: Undeclared variable - 'i' is used but never declared
+[Semantic Error] line 5, col 21: Type mismatch - cannot assign a float expression to int variable 's' (narrowing conversion)
+3 error(s), 0 warning(s).
+
+==============================================================================
+ SYMBOL TABLE (after semantic analysis)
+==============================================================================
++------+-------+--------+-------+-----------+-------------+
+| Name | Type  | Scope  | Level | Decl line | Initialised |
++------+-------+--------+-------+-----------+-------------+
+| s    | int   | global | 0     | 3         | yes         |
+| step | float | global | 0     | 4         | yes         |
++------+-------+--------+-------+-----------+-------------+

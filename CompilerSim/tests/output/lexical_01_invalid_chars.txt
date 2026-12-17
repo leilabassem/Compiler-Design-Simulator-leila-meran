@@ -1,0 +1,46 @@
+
+==============================================================================
+ SOURCE PROGRAM  (lexical_01_invalid_chars.c)
+==============================================================================
+  1 | // EXPECT: lexical_error
+  2 | // PURPOSE: characters that are not part of the language
+  3 | int a = 5 @ 3;
+  4 | int b = a # 2;
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+------------+--------+------+-----+
+| #  | Token type | Lexeme | Line | Col |
++----+------------+--------+------+-----+
+| 1  | KEYWORD    | int    | 3    | 1   |
+| 2  | IDENTIFIER | a      | 3    | 5   |
+| 3  | ASSIGN_OP  | =      | 3    | 7   |
+| 4  | INT_CONST  | 5      | 3    | 9   |
+| 5  | INT_CONST  | 3      | 3    | 13  |
+| 6  | DELIMITER  | ;      | 3    | 14  |
+| 7  | KEYWORD    | int    | 4    | 1   |
+| 8  | IDENTIFIER | b      | 4    | 5   |
+| 9  | ASSIGN_OP  | =      | 4    | 7   |
+| 10 | IDENTIFIER | a      | 4    | 9   |
+| 11 | INT_CONST  | 2      | 4    | 13  |
+| 12 | DELIMITER  | ;      | 4    | 14  |
+| 13 | EOF        | <EOF>  | 5    | 1   |
++----+------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+-------+
+| Name | 1st line | 1st col | Uses | Lines |
++------+----------+---------+------+-------+
+| a    | 3        | 5       | 2    | 3,4   |
+| b    | 4        | 5       | 1    | 4     |
++------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+[Lexical Error] line 3, col 11: Invalid character - character '@' (U+0040) is not part of the language
+[Lexical Error] line 4, col 11: Invalid character - character '#' (U+0023) is not part of the language
+2 lexical error(s). Parsing is skipped.

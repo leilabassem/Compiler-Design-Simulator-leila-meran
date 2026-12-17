@@ -1,0 +1,15 @@
+CompilerSim/
+  app.py              Streamlit interface
+  lexer.py            Scanner and identifier table
+  grammar.py          One CFG used by both parsers
+  ll1_parser.py       LL(1) predictive parser
+  lr_parser.py        Lecture-style LR shift/reduce parser
+  ast_nodes.py        Parse-tree to AST conversion
+  semantic.py         Two-pass semantic analysis
+  tac.py              Optional three-address code
+  optimizer.py        Optional intermediate-code optimization
+  driver.py           Scanner-to-back-end pipeline
+  run_tests.py        Automated test runner
+  requirements.txt    Python dependency
+  PROJECT_REPORT.md   Assignment and lecture alignment
+  tests/              Test source programs and captured outputs

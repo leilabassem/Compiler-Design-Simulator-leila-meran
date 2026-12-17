@@ -1,0 +1,436 @@
+
+==============================================================================
+ SOURCE PROGRAM  (bonus_01_fold_propagate.c)
+==============================================================================
+  1 | // EXPECT: ok
+  2 | // PURPOSE: constant folding + propagation + copy propagation + algebraic simplification + DCE
+  3 | int a = 2 + 3 * 4;
+  4 | int b = a * 1 + 0;
+  5 | int c = b + (10 - 4) * 2;
+  6 | float f = 1;
+  7 | f = f * 1 + 2 * 3;
+  8 | int z = -(8 / 2);
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+------------+--------+------+-----+
+| #  | Token type | Lexeme | Line | Col |
++----+------------+--------+------+-----+
+| 1  | KEYWORD    | int    | 3    | 1   |
+| 2  | IDENTIFIER | a      | 3    | 5   |
+| 3  | ASSIGN_OP  | =      | 3    | 7   |
+| 4  | INT_CONST  | 2      | 3    | 9   |
+| 5  | ARITH_OP   | +      | 3    | 11  |
+| 6  | INT_CONST  | 3      | 3    | 13  |
+| 7  | ARITH_OP   | *      | 3    | 15  |
+| 8  | INT_CONST  | 4      | 3    | 17  |
+| 9  | DELIMITER  | ;      | 3    | 18  |
+| 10 | KEYWORD    | int    | 4    | 1   |
+| 11 | IDENTIFIER | b      | 4    | 5   |
+| 12 | ASSIGN_OP  | =      | 4    | 7   |
+| 13 | IDENTIFIER | a      | 4    | 9   |
+| 14 | ARITH_OP   | *      | 4    | 11  |
+| 15 | INT_CONST  | 1      | 4    | 13  |
+| 16 | ARITH_OP   | +      | 4    | 15  |
+| 17 | INT_CONST  | 0      | 4    | 17  |
+| 18 | DELIMITER  | ;      | 4    | 18  |
+| 19 | KEYWORD    | int    | 5    | 1   |
+| 20 | IDENTIFIER | c      | 5    | 5   |
+| 21 | ASSIGN_OP  | =      | 5    | 7   |
+| 22 | IDENTIFIER | b      | 5    | 9   |
+| 23 | ARITH_OP   | +      | 5    | 11  |
+| 24 | DELIMITER  | (      | 5    | 13  |
+| 25 | INT_CONST  | 10     | 5    | 14  |
+| 26 | ARITH_OP   | -      | 5    | 17  |
+| 27 | INT_CONST  | 4      | 5    | 19  |
+| 28 | DELIMITER  | )      | 5    | 20  |
+| 29 | ARITH_OP   | *      | 5    | 22  |
+| 30 | INT_CONST  | 2      | 5    | 24  |
+| 31 | DELIMITER  | ;      | 5    | 25  |
+| 32 | KEYWORD    | float  | 6    | 1   |
+| 33 | IDENTIFIER | f      | 6    | 7   |
+| 34 | ASSIGN_OP  | =      | 6    | 9   |
+| 35 | INT_CONST  | 1      | 6    | 11  |
+| 36 | DELIMITER  | ;      | 6    | 12  |
+| 37 | IDENTIFIER | f      | 7    | 1   |
+| 38 | ASSIGN_OP  | =      | 7    | 3   |
+| 39 | IDENTIFIER | f      | 7    | 5   |
+| 40 | ARITH_OP   | *      | 7    | 7   |
+| 41 | INT_CONST  | 1      | 7    | 9   |
+| 42 | ARITH_OP   | +      | 7    | 11  |
+| 43 | INT_CONST  | 2      | 7    | 13  |
+| 44 | ARITH_OP   | *      | 7    | 15  |
+| 45 | INT_CONST  | 3      | 7    | 17  |
+| 46 | DELIMITER  | ;      | 7    | 18  |
+| 47 | KEYWORD    | int    | 8    | 1   |
+| 48 | IDENTIFIER | z      | 8    | 5   |
+| 49 | ASSIGN_OP  | =      | 8    | 7   |
+| 50 | ARITH_OP   | -      | 8    | 9   |
+| 51 | DELIMITER  | (      | 8    | 10  |
+| 52 | INT_CONST  | 8      | 8    | 11  |
+| 53 | ARITH_OP   | /      | 8    | 13  |
+| 54 | INT_CONST  | 2      | 8    | 15  |
+| 55 | DELIMITER  | )      | 8    | 16  |
+| 56 | DELIMITER  | ;      | 8    | 17  |
+| 57 | EOF        | <EOF>  | 9    | 1   |
++----+------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+-------+
+| Name | 1st line | 1st col | Uses | Lines |
++------+----------+---------+------+-------+
+| a    | 3        | 5       | 2    | 3,4   |
+| b    | 4        | 5       | 2    | 4,5   |
+| c    | 5        | 5       | 1    | 5     |
+| f    | 6        | 7       | 3    | 6,7   |
+| z    | 8        | 5       | 1    | 8     |
++------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → = Expr                     
+       => int a = <Expr> <DeclTail> ; <StmtList>
+  9. Expr → Term ExprP                     
+       => int a = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 10. Term → Factor TermP                   
+       => int a = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 11. Factor → intconst                     
+       => int a = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 12. TermP → ε                             
+       => int a = 2 <ExprP> <DeclTail> ; <StmtList>
+ 13. ExprP → + Term ExprP                  
+       => int a = 2 + <Term> <ExprP> <DeclTail> ; <StmtList>
+ 14. Term → Factor TermP                   
+       => int a = 2 + <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 15. Factor → intconst                     
+       => int a = 2 + intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 16. TermP → * Factor TermP                
+       => int a = 2 + 3 * <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 17. Factor → intconst                     
+       => int a = 2 + 3 * intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 18. TermP → ε                             
+       => int a = 2 + 3 * 4 <ExprP> <DeclTail> ; <StmtList>
+ 19. ExprP → ε                             
+       => int a = 2 + 3 * 4 <DeclTail> ; <StmtList>
+ 20. DeclTail → ε                          
+       => int a = 2 + 3 * 4 ; <StmtList>
+ 21. StmtList → Stmt StmtList              
+       => int a = 2 + 3 * 4 ; <Stmt> <StmtList>
+ 22. Stmt → Decl                           
+       => int a = 2 + 3 * 4 ; <Decl> <StmtList>
+ 23. Decl → Type DeclList ;                
+       => int a = 2 + 3 * 4 ; <Type> <DeclList> ; <StmtList>
+ 24. Type → int                            
+       => int a = 2 + 3 * 4 ; int <DeclList> ; <StmtList>
+ 25. DeclList → Declarator DeclTail        
+       => int a = 2 + 3 * 4 ; int <Declarator> <DeclTail> ; <StmtList>
+ 26. Declarator → id DeclInit              
+       => int a = 2 + 3 * 4 ; int id <DeclInit> <DeclTail> ; <StmtList>
+ 27. DeclInit → = Expr                     
+       => int a = 2 + 3 * 4 ; int b = <Expr> <DeclTail> ; <StmtList>
+ 28. Expr → Term ExprP                     
+       => int a = 2 + 3 * 4 ; int b = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 29. Term → Factor TermP                   
+       => int a = 2 + 3 * 4 ; int b = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 30. Factor → id                           
+       => int a = 2 + 3 * 4 ; int b = id <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 31. TermP → * Factor TermP                
+       => int a = 2 + 3 * 4 ; int b = a * <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 32. Factor → intconst                     
+       => int a = 2 + 3 * 4 ; int b = a * intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 33. TermP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 <ExprP> <DeclTail> ; <StmtList>
+ 34. ExprP → + Term ExprP                  
+       => int a = 2 + 3 * 4 ; int b = a * 1 + <Term> <ExprP> <DeclTail> ; <StmtList>
+ 35. Term → Factor TermP                   
+       => int a = 2 + 3 * 4 ; int b = a * 1 + <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 36. Factor → intconst                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 37. TermP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 <ExprP> <DeclTail> ; <StmtList>
+ 38. ExprP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 <DeclTail> ; <StmtList>
+ 39. DeclTail → ε                          
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; <StmtList>
+ 40. StmtList → Stmt StmtList              
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; <Stmt> <StmtList>
+ 41. Stmt → Decl                           
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; <Decl> <StmtList>
+ 42. Decl → Type DeclList ;                
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; <Type> <DeclList> ; <StmtList>
+ 43. Type → int                            
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int <DeclList> ; <StmtList>
+ 44. DeclList → Declarator DeclTail        
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int <Declarator> <DeclTail> ; <StmtList>
+ 45. Declarator → id DeclInit              
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int id <DeclInit> <DeclTail> ; <StmtList>
+ 46. DeclInit → = Expr                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = <Expr> <DeclTail> ; <StmtList>
+ 47. Expr → Term ExprP                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 48. Term → Factor TermP                   
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 49. Factor → id                           
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = id <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 50. TermP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b <ExprP> <DeclTail> ; <StmtList>
+ 51. ExprP → + Term ExprP                  
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + <Term> <ExprP> <DeclTail> ; <StmtList>
+ 52. Term → Factor TermP                   
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 53. Factor → ( Expr )                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( <Expr> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 54. Expr → Term ExprP                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( <Term> <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 55. Term → Factor TermP                   
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( <Factor> <TermP> <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 56. Factor → intconst                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( intconst <TermP> <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 57. TermP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 58. ExprP → - Term ExprP                  
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - <Term> <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 59. Term → Factor TermP                   
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - <Factor> <TermP> <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 60. Factor → intconst                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - intconst <TermP> <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 61. TermP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 62. ExprP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 63. TermP → * Factor TermP                
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 64. Factor → intconst                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 65. TermP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 <ExprP> <DeclTail> ; <StmtList>
+ 66. ExprP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 <DeclTail> ; <StmtList>
+ 67. DeclTail → ε                          
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; <StmtList>
+ 68. StmtList → Stmt StmtList              
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; <Stmt> <StmtList>
+ 69. Stmt → Decl                           
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; <Decl> <StmtList>
+ 70. Decl → Type DeclList ;                
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; <Type> <DeclList> ; <StmtList>
+ 71. Type → float                          
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float <DeclList> ; <StmtList>
+ 72. DeclList → Declarator DeclTail        
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float <Declarator> <DeclTail> ; <StmtList>
+ 73. Declarator → id DeclInit              
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float id <DeclInit> <DeclTail> ; <StmtList>
+ 74. DeclInit → = Expr                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = <Expr> <DeclTail> ; <StmtList>
+ 75. Expr → Term ExprP                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 76. Term → Factor TermP                   
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 77. Factor → intconst                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 78. TermP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 <ExprP> <DeclTail> ; <StmtList>
+ 79. ExprP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 <DeclTail> ; <StmtList>
+ 80. DeclTail → ε                          
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; <StmtList>
+ 81. StmtList → Stmt StmtList              
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; <Stmt> <StmtList>
+ 82. Stmt → Assign ;                       
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; <Assign> ; <StmtList>
+ 83. Assign → id = Expr                    
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; id = <Expr> ; <StmtList>
+ 84. Expr → Term ExprP                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = <Term> <ExprP> ; <StmtList>
+ 85. Term → Factor TermP                   
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = <Factor> <TermP> <ExprP> ; <StmtList>
+ 86. Factor → id                           
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = id <TermP> <ExprP> ; <StmtList>
+ 87. TermP → * Factor TermP                
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * <Factor> <TermP> <ExprP> ; <StmtList>
+ 88. Factor → intconst                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * intconst <TermP> <ExprP> ; <StmtList>
+ 89. TermP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 <ExprP> ; <StmtList>
+ 90. ExprP → + Term ExprP                  
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + <Term> <ExprP> ; <StmtList>
+ 91. Term → Factor TermP                   
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + <Factor> <TermP> <ExprP> ; <StmtList>
+ 92. Factor → intconst                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + intconst <TermP> <ExprP> ; <StmtList>
+ 93. TermP → * Factor TermP                
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * <Factor> <TermP> <ExprP> ; <StmtList>
+ 94. Factor → intconst                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * intconst <TermP> <ExprP> ; <StmtList>
+ 95. TermP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 <ExprP> ; <StmtList>
+ 96. ExprP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; <StmtList>
+ 97. StmtList → Stmt StmtList              
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; <Stmt> <StmtList>
+ 98. Stmt → Decl                           
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; <Decl> <StmtList>
+ 99. Decl → Type DeclList ;                
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; <Type> <DeclList> ; <StmtList>
+100. Type → int                            
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int <DeclList> ; <StmtList>
+101. DeclList → Declarator DeclTail        
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int <Declarator> <DeclTail> ; <StmtList>
+102. Declarator → id DeclInit              
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int id <DeclInit> <DeclTail> ; <StmtList>
+103. DeclInit → = Expr                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = <Expr> <DeclTail> ; <StmtList>
+104. Expr → Term ExprP                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = <Term> <ExprP> <DeclTail> ; <StmtList>
+105. Term → Factor TermP                   
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+106. Factor → - Factor                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+107. Factor → ( Expr )                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - ( <Expr> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+108. Expr → Term ExprP                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - ( <Term> <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+109. Term → Factor TermP                   
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - ( <Factor> <TermP> <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+110. Factor → intconst                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - ( intconst <TermP> <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+111. TermP → / Factor TermP                
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - ( 8 / <Factor> <TermP> <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+112. Factor → intconst                     
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - ( 8 / intconst <TermP> <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+113. TermP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - ( 8 / 2 <ExprP> ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+114. ExprP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - ( 8 / 2 ) <TermP> <ExprP> <DeclTail> ; <StmtList>
+115. TermP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - ( 8 / 2 ) <ExprP> <DeclTail> ; <StmtList>
+116. ExprP → ε                             
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - ( 8 / 2 ) <DeclTail> ; <StmtList>
+117. DeclTail → ε                          
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - ( 8 / 2 ) ; <StmtList>
+118. StmtList → ε                          
+       => int a = 2 + 3 * 4 ; int b = a * 1 + 0 ; int c = b + ( 10 - 4 ) * 2 ; float f = 1 ; f = f * 1 + 2 * 3 ; int z = - ( 8 / 2 ) ;
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+Syntax OK - the token stream is a valid sentence of the grammar.
+
+==============================================================================
+ SEMANTIC DIAGNOSTICS
+==============================================================================
+No semantic errors or warnings.
+0 error(s), 0 warning(s).
+
+==============================================================================
+ SYMBOL TABLE (after semantic analysis)
+==============================================================================
++------+-------+--------+-------+-----------+-------------+
+| Name | Type  | Scope  | Level | Decl line | Initialised |
++------+-------+--------+-------+-----------+-------------+
+| a    | int   | global | 0     | 3         | yes         |
+| b    | int   | global | 0     | 4         | yes         |
+| c    | int   | global | 0     | 5         | yes         |
+| f    | float | global | 0     | 6         | yes         |
+| z    | int   | global | 0     | 8         | yes         |
++------+-------+--------+-------+-----------+-------------+
+
+==============================================================================
+ PHASE 4 (BONUS) - THREE-ADDRESS CODE
+==============================================================================
+    t1 = 3 * 4
+    t2 = 2 + t1
+    a = t2
+    t3 = a * 1
+    t4 = t3 + 0
+    b = t4
+    t5 = 10 - 4
+    t6 = t5 * 2
+    t7 = b + t6
+    c = t7
+    f = 1
+    t8 = f * 1
+    t9 = 2 * 3
+    t10 = t8 + t9
+    f = t10
+    t11 = 8 / 2
+    t12 = -t11
+    z = t12
+
+==============================================================================
+ PHASE 5 (BONUS) - OPTIMISED THREE-ADDRESS CODE
+==============================================================================
+    a = 14
+    b = 14
+    c = 26
+    f = 1.0
+    f = 7.0
+    z = -4
+
+==============================================================================
+ OPTIMISATIONS APPLIED
+==============================================================================
+* Constant folding                         t1 = 3 * 4   ==>   t1 = 12
+* Constant propagation + Constant folding  t2 = 2 + t1   ==>   t2 = 14
+* Constant propagation                     a = t2   ==>   a = 14
+* Constant propagation + Constant folding  t3 = a * 1   ==>   t3 = 14
+* Constant propagation + Constant folding  t4 = t3 + 0   ==>   t4 = 14
+* Constant propagation                     b = t4   ==>   b = 14
+* Constant folding                         t5 = 10 - 4   ==>   t5 = 6
+* Constant propagation + Constant folding  t6 = t5 * 2   ==>   t6 = 12
+* Constant propagation + Constant folding  t7 = b + t6   ==>   t7 = 26
+* Constant propagation                     c = t7   ==>   c = 26
+* Constant folding (int to float conversion) f = 1   ==>   f = 1.0
+* Constant propagation + Constant folding  t8 = f * 1   ==>   t8 = 1.0
+* Constant folding                         t9 = 2 * 3   ==>   t9 = 6
+* Constant propagation + Constant folding  t10 = t8 + t9   ==>   t10 = 7.0
+* Constant propagation                     f = t10   ==>   f = 7.0
+* Constant folding                         t11 = 8 / 2   ==>   t11 = 4
+* Constant propagation + Constant folding  t12 = -t11   ==>   t12 = -4
+* Constant propagation                     z = t12   ==>   z = -4
+* Dead-code elimination (unused temp)      t1 = 12   ==>   (removed)
+* Dead-code elimination (unused temp)      t2 = 14   ==>   (removed)
+* Dead-code elimination (unused temp)      t3 = 14   ==>   (removed)
+* Dead-code elimination (unused temp)      t4 = 14   ==>   (removed)
+* Dead-code elimination (unused temp)      t5 = 6   ==>   (removed)
+* Dead-code elimination (unused temp)      t6 = 12   ==>   (removed)
+* Dead-code elimination (unused temp)      t7 = 26   ==>   (removed)
+* Dead-code elimination (unused temp)      t8 = 1.0   ==>   (removed)
+* Dead-code elimination (unused temp)      t9 = 6   ==>   (removed)
+* Dead-code elimination (unused temp)      t10 = 7.0   ==>   (removed)
+* Dead-code elimination (unused temp)      t11 = 4   ==>   (removed)
+* Dead-code elimination (unused temp)      t12 = -4   ==>   (removed)
+
+==============================================================================
+ OPTIMISATION CORRECTNESS CHECK (3AC interpreter)
+==============================================================================
+final values before optimisation: {'a': 14, 'b': 14, 'c': 26, 'f': 7.0, 'z': -4}
+final values after  optimisation: {'a': 14, 'b': 14, 'c': 26, 'f': 7.0, 'z': -4}
+Result: IDENTICAL - optimisation preserved the program's meaning.
+
+RESULT: program accepted by all phases.

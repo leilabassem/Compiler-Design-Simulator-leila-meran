@@ -1,0 +1,156 @@
+
+==============================================================================
+ SOURCE PROGRAM  (semantic_01_undeclared.c)
+==============================================================================
+  1 | // EXPECT: semantic_error
+  2 | // PURPOSE: use of undeclared variables (in an expression and as an assignment target)
+  3 | int a = 1;
+  4 | b = a + 2;
+  5 | a = a + c;
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+------------+--------+------+-----+
+| #  | Token type | Lexeme | Line | Col |
++----+------------+--------+------+-----+
+| 1  | KEYWORD    | int    | 3    | 1   |
+| 2  | IDENTIFIER | a      | 3    | 5   |
+| 3  | ASSIGN_OP  | =      | 3    | 7   |
+| 4  | INT_CONST  | 1      | 3    | 9   |
+| 5  | DELIMITER  | ;      | 3    | 10  |
+| 6  | IDENTIFIER | b      | 4    | 1   |
+| 7  | ASSIGN_OP  | =      | 4    | 3   |
+| 8  | IDENTIFIER | a      | 4    | 5   |
+| 9  | ARITH_OP   | +      | 4    | 7   |
+| 10 | INT_CONST  | 2      | 4    | 9   |
+| 11 | DELIMITER  | ;      | 4    | 10  |
+| 12 | IDENTIFIER | a      | 5    | 1   |
+| 13 | ASSIGN_OP  | =      | 5    | 3   |
+| 14 | IDENTIFIER | a      | 5    | 5   |
+| 15 | ARITH_OP   | +      | 5    | 7   |
+| 16 | IDENTIFIER | c      | 5    | 9   |
+| 17 | DELIMITER  | ;      | 5    | 10  |
+| 18 | EOF        | <EOF>  | 6    | 1   |
++----+------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+-------+
+| Name | 1st line | 1st col | Uses | Lines |
++------+----------+---------+------+-------+
+| a    | 3        | 5       | 4    | 3,4,5 |
+| b    | 4        | 1       | 1    | 4     |
+| c    | 5        | 9       | 1    | 5     |
++------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → = Expr                     
+       => int a = <Expr> <DeclTail> ; <StmtList>
+  9. Expr → Term ExprP                     
+       => int a = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 10. Term → Factor TermP                   
+       => int a = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 11. Factor → intconst                     
+       => int a = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 12. TermP → ε                             
+       => int a = 1 <ExprP> <DeclTail> ; <StmtList>
+ 13. ExprP → ε                             
+       => int a = 1 <DeclTail> ; <StmtList>
+ 14. DeclTail → ε                          
+       => int a = 1 ; <StmtList>
+ 15. StmtList → Stmt StmtList              
+       => int a = 1 ; <Stmt> <StmtList>
+ 16. Stmt → Assign ;                       
+       => int a = 1 ; <Assign> ; <StmtList>
+ 17. Assign → id = Expr                    
+       => int a = 1 ; id = <Expr> ; <StmtList>
+ 18. Expr → Term ExprP                     
+       => int a = 1 ; b = <Term> <ExprP> ; <StmtList>
+ 19. Term → Factor TermP                   
+       => int a = 1 ; b = <Factor> <TermP> <ExprP> ; <StmtList>
+ 20. Factor → id                           
+       => int a = 1 ; b = id <TermP> <ExprP> ; <StmtList>
+ 21. TermP → ε                             
+       => int a = 1 ; b = a <ExprP> ; <StmtList>
+ 22. ExprP → + Term ExprP                  
+       => int a = 1 ; b = a + <Term> <ExprP> ; <StmtList>
+ 23. Term → Factor TermP                   
+       => int a = 1 ; b = a + <Factor> <TermP> <ExprP> ; <StmtList>
+ 24. Factor → intconst                     
+       => int a = 1 ; b = a + intconst <TermP> <ExprP> ; <StmtList>
+ 25. TermP → ε                             
+       => int a = 1 ; b = a + 2 <ExprP> ; <StmtList>
+ 26. ExprP → ε                             
+       => int a = 1 ; b = a + 2 ; <StmtList>
+ 27. StmtList → Stmt StmtList              
+       => int a = 1 ; b = a + 2 ; <Stmt> <StmtList>
+ 28. Stmt → Assign ;                       
+       => int a = 1 ; b = a + 2 ; <Assign> ; <StmtList>
+ 29. Assign → id = Expr                    
+       => int a = 1 ; b = a + 2 ; id = <Expr> ; <StmtList>
+ 30. Expr → Term ExprP                     
+       => int a = 1 ; b = a + 2 ; a = <Term> <ExprP> ; <StmtList>
+ 31. Term → Factor TermP                   
+       => int a = 1 ; b = a + 2 ; a = <Factor> <TermP> <ExprP> ; <StmtList>
+ 32. Factor → id                           
+       => int a = 1 ; b = a + 2 ; a = id <TermP> <ExprP> ; <StmtList>
+ 33. TermP → ε                             
+       => int a = 1 ; b = a + 2 ; a = a <ExprP> ; <StmtList>
+ 34. ExprP → + Term ExprP                  
+       => int a = 1 ; b = a + 2 ; a = a + <Term> <ExprP> ; <StmtList>
+ 35. Term → Factor TermP                   
+       => int a = 1 ; b = a + 2 ; a = a + <Factor> <TermP> <ExprP> ; <StmtList>
+ 36. Factor → id                           
+       => int a = 1 ; b = a + 2 ; a = a + id <TermP> <ExprP> ; <StmtList>
+ 37. TermP → ε                             
+       => int a = 1 ; b = a + 2 ; a = a + c <ExprP> ; <StmtList>
+ 38. ExprP → ε                             
+       => int a = 1 ; b = a + 2 ; a = a + c ; <StmtList>
+ 39. StmtList → ε                          
+       => int a = 1 ; b = a + 2 ; a = a + c ;
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+Syntax OK - the token stream is a valid sentence of the grammar.
+
+==============================================================================
+ SEMANTIC DIAGNOSTICS
+==============================================================================
+[Semantic Error] line 4, col 1: Undeclared variable - 'b' is assigned before being declared
+[Semantic Error] line 5, col 9: Undeclared variable - 'c' is used but never declared
+2 error(s), 0 warning(s).
+
+==============================================================================
+ SYMBOL TABLE (after semantic analysis)
+==============================================================================
++------+------+--------+-------+-----------+-------------+
+| Name | Type | Scope  | Level | Decl line | Initialised |
++------+------+--------+-------+-----------+-------------+
+| a    | int  | global | 0     | 3         | yes         |
++------+------+--------+-------+-----------+-------------+

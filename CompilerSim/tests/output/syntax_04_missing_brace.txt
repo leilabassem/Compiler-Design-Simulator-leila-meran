@@ -1,0 +1,203 @@
+
+==============================================================================
+ SOURCE PROGRAM  (syntax_04_missing_brace.c)
+==============================================================================
+  1 | // EXPECT: syntax_error
+  2 | // PURPOSE: missing closing '}' - error detected at end of input
+  3 | int i, s = 0;
+  4 | for (i = 0; i < 5; i = i + 1) {
+  5 |     s = s + i;
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+------------+--------+------+-----+
+| #  | Token type | Lexeme | Line | Col |
++----+------------+--------+------+-----+
+| 1  | KEYWORD    | int    | 3    | 1   |
+| 2  | IDENTIFIER | i      | 3    | 5   |
+| 3  | DELIMITER  | ,      | 3    | 6   |
+| 4  | IDENTIFIER | s      | 3    | 8   |
+| 5  | ASSIGN_OP  | =      | 3    | 10  |
+| 6  | INT_CONST  | 0      | 3    | 12  |
+| 7  | DELIMITER  | ;      | 3    | 13  |
+| 8  | KEYWORD    | for    | 4    | 1   |
+| 9  | DELIMITER  | (      | 4    | 5   |
+| 10 | IDENTIFIER | i      | 4    | 6   |
+| 11 | ASSIGN_OP  | =      | 4    | 8   |
+| 12 | INT_CONST  | 0      | 4    | 10  |
+| 13 | DELIMITER  | ;      | 4    | 11  |
+| 14 | IDENTIFIER | i      | 4    | 13  |
+| 15 | REL_OP     | <      | 4    | 15  |
+| 16 | INT_CONST  | 5      | 4    | 17  |
+| 17 | DELIMITER  | ;      | 4    | 18  |
+| 18 | IDENTIFIER | i      | 4    | 20  |
+| 19 | ASSIGN_OP  | =      | 4    | 22  |
+| 20 | IDENTIFIER | i      | 4    | 24  |
+| 21 | ARITH_OP   | +      | 4    | 26  |
+| 22 | INT_CONST  | 1      | 4    | 28  |
+| 23 | DELIMITER  | )      | 4    | 29  |
+| 24 | DELIMITER  | {      | 4    | 31  |
+| 25 | IDENTIFIER | s      | 5    | 5   |
+| 26 | ASSIGN_OP  | =      | 5    | 7   |
+| 27 | IDENTIFIER | s      | 5    | 9   |
+| 28 | ARITH_OP   | +      | 5    | 11  |
+| 29 | IDENTIFIER | i      | 5    | 13  |
+| 30 | DELIMITER  | ;      | 5    | 14  |
+| 31 | EOF        | <EOF>  | 6    | 1   |
++----+------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+-------+
+| Name | 1st line | 1st col | Uses | Lines |
++------+----------+---------+------+-------+
+| i    | 3        | 5       | 6    | 3,4,5 |
+| s    | 3        | 8       | 3    | 3,5   |
++------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → ε                          
+       => int i <DeclTail> ; <StmtList>
+  9. DeclTail → , Declarator DeclTail      
+       => int i , <Declarator> <DeclTail> ; <StmtList>
+ 10. Declarator → id DeclInit              
+       => int i , id <DeclInit> <DeclTail> ; <StmtList>
+ 11. DeclInit → = Expr                     
+       => int i , s = <Expr> <DeclTail> ; <StmtList>
+ 12. Expr → Term ExprP                     
+       => int i , s = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 13. Term → Factor TermP                   
+       => int i , s = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 14. Factor → intconst                     
+       => int i , s = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 15. TermP → ε                             
+       => int i , s = 0 <ExprP> <DeclTail> ; <StmtList>
+ 16. ExprP → ε                             
+       => int i , s = 0 <DeclTail> ; <StmtList>
+ 17. DeclTail → ε                          
+       => int i , s = 0 ; <StmtList>
+ 18. StmtList → Stmt StmtList              
+       => int i , s = 0 ; <Stmt> <StmtList>
+ 19. Stmt → ForStmt                        
+       => int i , s = 0 ; <ForStmt> <StmtList>
+ 20. ForStmt → for ( ForInit ; Cond ; Assign ) Stmt
+       => int i , s = 0 ; for ( <ForInit> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 21. ForInit → Assign                      
+       => int i , s = 0 ; for ( <Assign> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 22. Assign → id = Expr                    
+       => int i , s = 0 ; for ( id = <Expr> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 23. Expr → Term ExprP                     
+       => int i , s = 0 ; for ( i = <Term> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 24. Term → Factor TermP                   
+       => int i , s = 0 ; for ( i = <Factor> <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 25. Factor → intconst                     
+       => int i , s = 0 ; for ( i = intconst <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 26. TermP → ε                             
+       => int i , s = 0 ; for ( i = 0 <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 27. ExprP → ε                             
+       => int i , s = 0 ; for ( i = 0 ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 28. Cond → Expr RelOp Expr                
+       => int i , s = 0 ; for ( i = 0 ; <Expr> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 29. Expr → Term ExprP                     
+       => int i , s = 0 ; for ( i = 0 ; <Term> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 30. Term → Factor TermP                   
+       => int i , s = 0 ; for ( i = 0 ; <Factor> <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 31. Factor → id                           
+       => int i , s = 0 ; for ( i = 0 ; id <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 32. TermP → ε                             
+       => int i , s = 0 ; for ( i = 0 ; i <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 33. ExprP → ε                             
+       => int i , s = 0 ; for ( i = 0 ; i <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 34. RelOp → <                             
+       => int i , s = 0 ; for ( i = 0 ; i < <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 35. Expr → Term ExprP                     
+       => int i , s = 0 ; for ( i = 0 ; i < <Term> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 36. Term → Factor TermP                   
+       => int i , s = 0 ; for ( i = 0 ; i < <Factor> <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 37. Factor → intconst                     
+       => int i , s = 0 ; for ( i = 0 ; i < intconst <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 38. TermP → ε                             
+       => int i , s = 0 ; for ( i = 0 ; i < 5 <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 39. ExprP → ε                             
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; <Assign> ) <Stmt> <StmtList>
+ 40. Assign → id = Expr                    
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; id = <Expr> ) <Stmt> <StmtList>
+ 41. Expr → Term ExprP                     
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = <Term> <ExprP> ) <Stmt> <StmtList>
+ 42. Term → Factor TermP                   
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+ 43. Factor → id                           
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = id <TermP> <ExprP> ) <Stmt> <StmtList>
+ 44. TermP → ε                             
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i <ExprP> ) <Stmt> <StmtList>
+ 45. ExprP → + Term ExprP                  
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + <Term> <ExprP> ) <Stmt> <StmtList>
+ 46. Term → Factor TermP                   
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+ 47. Factor → intconst                     
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + intconst <TermP> <ExprP> ) <Stmt> <StmtList>
+ 48. TermP → ε                             
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 <ExprP> ) <Stmt> <StmtList>
+ 49. ExprP → ε                             
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) <Stmt> <StmtList>
+ 50. Stmt → Block                          
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) <Block> <StmtList>
+ 51. Block → { StmtList }                  
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { <StmtList> } <StmtList>
+ 52. StmtList → Stmt StmtList              
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { <Stmt> <StmtList> } <StmtList>
+ 53. Stmt → Assign ;                       
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { <Assign> ; <StmtList> } <StmtList>
+ 54. Assign → id = Expr                    
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { id = <Expr> ; <StmtList> } <StmtList>
+ 55. Expr → Term ExprP                     
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { s = <Term> <ExprP> ; <StmtList> } <StmtList>
+ 56. Term → Factor TermP                   
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { s = <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 57. Factor → id                           
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { s = id <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 58. TermP → ε                             
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { s = s <ExprP> ; <StmtList> } <StmtList>
+ 59. ExprP → + Term ExprP                  
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { s = s + <Term> <ExprP> ; <StmtList> } <StmtList>
+ 60. Term → Factor TermP                   
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { s = s + <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 61. Factor → id                           
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { s = s + id <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 62. TermP → ε                             
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { s = s + i <ExprP> ; <StmtList> } <StmtList>
+ 63. ExprP → ε                             
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { s = s + i ; <StmtList> } <StmtList>
+ 64. StmtList → ε                          
+       => int i , s = 0 ; for ( i = 0 ; i < 5 ; i = i + 1 ) { s = s + i ; } <StmtList>
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+[Syntax Error] line 6, col 1: expected '}' but found end of input (after ';' on line 5)
+Parsing stopped at the first syntax error (semantic analysis skipped).

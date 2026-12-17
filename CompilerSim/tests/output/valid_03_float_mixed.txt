@@ -1,0 +1,434 @@
+
+==============================================================================
+ SOURCE PROGRAM  (valid_03_float_mixed.c)
+==============================================================================
+  1 | // EXPECT: ok
+  2 | // PURPOSE: float/int mixing (int widens to float), multiple declarators, float loop condition
+  3 | float x = 0.5, step = 1.25, total = 0;
+  4 | int n = 4, k;
+  5 | for (k = 0; k < n; k = k + 1) {
+  6 |     total = total + x * step / 2;
+  7 |     x = x + 1;
+  8 | }
+  9 | total = total + n;
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+-------------+--------+------+-----+
+| #  | Token type  | Lexeme | Line | Col |
++----+-------------+--------+------+-----+
+| 1  | KEYWORD     | float  | 3    | 1   |
+| 2  | IDENTIFIER  | x      | 3    | 7   |
+| 3  | ASSIGN_OP   | =      | 3    | 9   |
+| 4  | FLOAT_CONST | 0.5    | 3    | 11  |
+| 5  | DELIMITER   | ,      | 3    | 14  |
+| 6  | IDENTIFIER  | step   | 3    | 16  |
+| 7  | ASSIGN_OP   | =      | 3    | 21  |
+| 8  | FLOAT_CONST | 1.25   | 3    | 23  |
+| 9  | DELIMITER   | ,      | 3    | 27  |
+| 10 | IDENTIFIER  | total  | 3    | 29  |
+| 11 | ASSIGN_OP   | =      | 3    | 35  |
+| 12 | INT_CONST   | 0      | 3    | 37  |
+| 13 | DELIMITER   | ;      | 3    | 38  |
+| 14 | KEYWORD     | int    | 4    | 1   |
+| 15 | IDENTIFIER  | n      | 4    | 5   |
+| 16 | ASSIGN_OP   | =      | 4    | 7   |
+| 17 | INT_CONST   | 4      | 4    | 9   |
+| 18 | DELIMITER   | ,      | 4    | 10  |
+| 19 | IDENTIFIER  | k      | 4    | 12  |
+| 20 | DELIMITER   | ;      | 4    | 13  |
+| 21 | KEYWORD     | for    | 5    | 1   |
+| 22 | DELIMITER   | (      | 5    | 5   |
+| 23 | IDENTIFIER  | k      | 5    | 6   |
+| 24 | ASSIGN_OP   | =      | 5    | 8   |
+| 25 | INT_CONST   | 0      | 5    | 10  |
+| 26 | DELIMITER   | ;      | 5    | 11  |
+| 27 | IDENTIFIER  | k      | 5    | 13  |
+| 28 | REL_OP      | <      | 5    | 15  |
+| 29 | IDENTIFIER  | n      | 5    | 17  |
+| 30 | DELIMITER   | ;      | 5    | 18  |
+| 31 | IDENTIFIER  | k      | 5    | 20  |
+| 32 | ASSIGN_OP   | =      | 5    | 22  |
+| 33 | IDENTIFIER  | k      | 5    | 24  |
+| 34 | ARITH_OP    | +      | 5    | 26  |
+| 35 | INT_CONST   | 1      | 5    | 28  |
+| 36 | DELIMITER   | )      | 5    | 29  |
+| 37 | DELIMITER   | {      | 5    | 31  |
+| 38 | IDENTIFIER  | total  | 6    | 5   |
+| 39 | ASSIGN_OP   | =      | 6    | 11  |
+| 40 | IDENTIFIER  | total  | 6    | 13  |
+| 41 | ARITH_OP    | +      | 6    | 19  |
+| 42 | IDENTIFIER  | x      | 6    | 21  |
+| 43 | ARITH_OP    | *      | 6    | 23  |
+| 44 | IDENTIFIER  | step   | 6    | 25  |
+| 45 | ARITH_OP    | /      | 6    | 30  |
+| 46 | INT_CONST   | 2      | 6    | 32  |
+| 47 | DELIMITER   | ;      | 6    | 33  |
+| 48 | IDENTIFIER  | x      | 7    | 5   |
+| 49 | ASSIGN_OP   | =      | 7    | 7   |
+| 50 | IDENTIFIER  | x      | 7    | 9   |
+| 51 | ARITH_OP    | +      | 7    | 11  |
+| 52 | INT_CONST   | 1      | 7    | 13  |
+| 53 | DELIMITER   | ;      | 7    | 14  |
+| 54 | DELIMITER   | }      | 8    | 1   |
+| 55 | IDENTIFIER  | total  | 9    | 1   |
+| 56 | ASSIGN_OP   | =      | 9    | 7   |
+| 57 | IDENTIFIER  | total  | 9    | 9   |
+| 58 | ARITH_OP    | +      | 9    | 15  |
+| 59 | IDENTIFIER  | n      | 9    | 17  |
+| 60 | DELIMITER   | ;      | 9    | 18  |
+| 61 | EOF         | <EOF>  | 10   | 1   |
++----+-------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++-------+----------+---------+------+-------+
+| Name  | 1st line | 1st col | Uses | Lines |
++-------+----------+---------+------+-------+
+| x     | 3        | 7       | 4    | 3,6,7 |
+| step  | 3        | 16      | 2    | 3,6   |
+| total | 3        | 29      | 5    | 3,6,9 |
+| n     | 4        | 5       | 3    | 4,5,9 |
+| k     | 4        | 12      | 5    | 4,5   |
++-------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → float                          
+       => float <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => float <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => float id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → = Expr                     
+       => float x = <Expr> <DeclTail> ; <StmtList>
+  9. Expr → Term ExprP                     
+       => float x = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 10. Term → Factor TermP                   
+       => float x = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 11. Factor → floatconst                   
+       => float x = floatconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 12. TermP → ε                             
+       => float x = 0.5 <ExprP> <DeclTail> ; <StmtList>
+ 13. ExprP → ε                             
+       => float x = 0.5 <DeclTail> ; <StmtList>
+ 14. DeclTail → , Declarator DeclTail      
+       => float x = 0.5 , <Declarator> <DeclTail> ; <StmtList>
+ 15. Declarator → id DeclInit              
+       => float x = 0.5 , id <DeclInit> <DeclTail> ; <StmtList>
+ 16. DeclInit → = Expr                     
+       => float x = 0.5 , step = <Expr> <DeclTail> ; <StmtList>
+ 17. Expr → Term ExprP                     
+       => float x = 0.5 , step = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 18. Term → Factor TermP                   
+       => float x = 0.5 , step = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 19. Factor → floatconst                   
+       => float x = 0.5 , step = floatconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 20. TermP → ε                             
+       => float x = 0.5 , step = 1.25 <ExprP> <DeclTail> ; <StmtList>
+ 21. ExprP → ε                             
+       => float x = 0.5 , step = 1.25 <DeclTail> ; <StmtList>
+ 22. DeclTail → , Declarator DeclTail      
+       => float x = 0.5 , step = 1.25 , <Declarator> <DeclTail> ; <StmtList>
+ 23. Declarator → id DeclInit              
+       => float x = 0.5 , step = 1.25 , id <DeclInit> <DeclTail> ; <StmtList>
+ 24. DeclInit → = Expr                     
+       => float x = 0.5 , step = 1.25 , total = <Expr> <DeclTail> ; <StmtList>
+ 25. Expr → Term ExprP                     
+       => float x = 0.5 , step = 1.25 , total = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 26. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 27. Factor → intconst                     
+       => float x = 0.5 , step = 1.25 , total = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 28. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 <ExprP> <DeclTail> ; <StmtList>
+ 29. ExprP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 <DeclTail> ; <StmtList>
+ 30. DeclTail → ε                          
+       => float x = 0.5 , step = 1.25 , total = 0 ; <StmtList>
+ 31. StmtList → Stmt StmtList              
+       => float x = 0.5 , step = 1.25 , total = 0 ; <Stmt> <StmtList>
+ 32. Stmt → Decl                           
+       => float x = 0.5 , step = 1.25 , total = 0 ; <Decl> <StmtList>
+ 33. Decl → Type DeclList ;                
+       => float x = 0.5 , step = 1.25 , total = 0 ; <Type> <DeclList> ; <StmtList>
+ 34. Type → int                            
+       => float x = 0.5 , step = 1.25 , total = 0 ; int <DeclList> ; <StmtList>
+ 35. DeclList → Declarator DeclTail        
+       => float x = 0.5 , step = 1.25 , total = 0 ; int <Declarator> <DeclTail> ; <StmtList>
+ 36. Declarator → id DeclInit              
+       => float x = 0.5 , step = 1.25 , total = 0 ; int id <DeclInit> <DeclTail> ; <StmtList>
+ 37. DeclInit → = Expr                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = <Expr> <DeclTail> ; <StmtList>
+ 38. Expr → Term ExprP                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 39. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 40. Factor → intconst                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 41. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 <ExprP> <DeclTail> ; <StmtList>
+ 42. ExprP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 <DeclTail> ; <StmtList>
+ 43. DeclTail → , Declarator DeclTail      
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , <Declarator> <DeclTail> ; <StmtList>
+ 44. Declarator → id DeclInit              
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , id <DeclInit> <DeclTail> ; <StmtList>
+ 45. DeclInit → ε                          
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k <DeclTail> ; <StmtList>
+ 46. DeclTail → ε                          
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; <StmtList>
+ 47. StmtList → Stmt StmtList              
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; <Stmt> <StmtList>
+ 48. Stmt → ForStmt                        
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; <ForStmt> <StmtList>
+ 49. ForStmt → for ( ForInit ; Cond ; Assign ) Stmt
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( <ForInit> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 50. ForInit → Assign                      
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( <Assign> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 51. Assign → id = Expr                    
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( id = <Expr> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 52. Expr → Term ExprP                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = <Term> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 53. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = <Factor> <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 54. Factor → intconst                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = intconst <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 55. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 56. ExprP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 57. Cond → Expr RelOp Expr                
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; <Expr> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 58. Expr → Term ExprP                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; <Term> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 59. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; <Factor> <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 60. Factor → id                           
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; id <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 61. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 62. ExprP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 63. RelOp → <                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 64. Expr → Term ExprP                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < <Term> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 65. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < <Factor> <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 66. Factor → id                           
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < id <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 67. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 68. ExprP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; <Assign> ) <Stmt> <StmtList>
+ 69. Assign → id = Expr                    
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; id = <Expr> ) <Stmt> <StmtList>
+ 70. Expr → Term ExprP                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = <Term> <ExprP> ) <Stmt> <StmtList>
+ 71. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+ 72. Factor → id                           
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = id <TermP> <ExprP> ) <Stmt> <StmtList>
+ 73. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k <ExprP> ) <Stmt> <StmtList>
+ 74. ExprP → + Term ExprP                  
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + <Term> <ExprP> ) <Stmt> <StmtList>
+ 75. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+ 76. Factor → intconst                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + intconst <TermP> <ExprP> ) <Stmt> <StmtList>
+ 77. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 <ExprP> ) <Stmt> <StmtList>
+ 78. ExprP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) <Stmt> <StmtList>
+ 79. Stmt → Block                          
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) <Block> <StmtList>
+ 80. Block → { StmtList }                  
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { <StmtList> } <StmtList>
+ 81. StmtList → Stmt StmtList              
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { <Stmt> <StmtList> } <StmtList>
+ 82. Stmt → Assign ;                       
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { <Assign> ; <StmtList> } <StmtList>
+ 83. Assign → id = Expr                    
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { id = <Expr> ; <StmtList> } <StmtList>
+ 84. Expr → Term ExprP                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = <Term> <ExprP> ; <StmtList> } <StmtList>
+ 85. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 86. Factor → id                           
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = id <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 87. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total <ExprP> ; <StmtList> } <StmtList>
+ 88. ExprP → + Term ExprP                  
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + <Term> <ExprP> ; <StmtList> } <StmtList>
+ 89. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 90. Factor → id                           
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + id <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 91. TermP → * Factor TermP                
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 92. Factor → id                           
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * id <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 93. TermP → / Factor TermP                
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 94. Factor → intconst                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / intconst <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 95. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 <ExprP> ; <StmtList> } <StmtList>
+ 96. ExprP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; <StmtList> } <StmtList>
+ 97. StmtList → Stmt StmtList              
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; <Stmt> <StmtList> } <StmtList>
+ 98. Stmt → Assign ;                       
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; <Assign> ; <StmtList> } <StmtList>
+ 99. Assign → id = Expr                    
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; id = <Expr> ; <StmtList> } <StmtList>
+100. Expr → Term ExprP                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = <Term> <ExprP> ; <StmtList> } <StmtList>
+101. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+102. Factor → id                           
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = id <TermP> <ExprP> ; <StmtList> } <StmtList>
+103. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x <ExprP> ; <StmtList> } <StmtList>
+104. ExprP → + Term ExprP                  
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + <Term> <ExprP> ; <StmtList> } <StmtList>
+105. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+106. Factor → intconst                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + intconst <TermP> <ExprP> ; <StmtList> } <StmtList>
+107. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 <ExprP> ; <StmtList> } <StmtList>
+108. ExprP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; <StmtList> } <StmtList>
+109. StmtList → ε                          
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } <StmtList>
+110. StmtList → Stmt StmtList              
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } <Stmt> <StmtList>
+111. Stmt → Assign ;                       
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } <Assign> ; <StmtList>
+112. Assign → id = Expr                    
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } id = <Expr> ; <StmtList>
+113. Expr → Term ExprP                     
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } total = <Term> <ExprP> ; <StmtList>
+114. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } total = <Factor> <TermP> <ExprP> ; <StmtList>
+115. Factor → id                           
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } total = id <TermP> <ExprP> ; <StmtList>
+116. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } total = total <ExprP> ; <StmtList>
+117. ExprP → + Term ExprP                  
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } total = total + <Term> <ExprP> ; <StmtList>
+118. Term → Factor TermP                   
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } total = total + <Factor> <TermP> <ExprP> ; <StmtList>
+119. Factor → id                           
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } total = total + id <TermP> <ExprP> ; <StmtList>
+120. TermP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } total = total + n <ExprP> ; <StmtList>
+121. ExprP → ε                             
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } total = total + n ; <StmtList>
+122. StmtList → ε                          
+       => float x = 0.5 , step = 1.25 , total = 0 ; int n = 4 , k ; for ( k = 0 ; k < n ; k = k + 1 ) { total = total + x * step / 2 ; x = x + 1 ; } total = total + n ;
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+Syntax OK - the token stream is a valid sentence of the grammar.
+
+==============================================================================
+ SEMANTIC DIAGNOSTICS
+==============================================================================
+No semantic errors or warnings.
+0 error(s), 0 warning(s).
+
+==============================================================================
+ SYMBOL TABLE (after semantic analysis)
+==============================================================================
++-------+-------+--------+-------+-----------+-------------+
+| Name  | Type  | Scope  | Level | Decl line | Initialised |
++-------+-------+--------+-------+-----------+-------------+
+| x     | float | global | 0     | 3         | yes         |
+| step  | float | global | 0     | 3         | yes         |
+| total | float | global | 0     | 3         | yes         |
+| n     | int   | global | 0     | 4         | yes         |
+| k     | int   | global | 0     | 4         | yes         |
++-------+-------+--------+-------+-----------+-------------+
+
+==============================================================================
+ PHASE 4 (BONUS) - THREE-ADDRESS CODE
+==============================================================================
+    x = 0.5
+    step = 1.25
+    total = 0
+    n = 4
+    k = 0
+  L1:
+    ifFalse k < n goto L2
+    t1 = x * step
+    t2 = t1 / 2
+    t3 = total + t2
+    total = t3
+    t4 = x + 1
+    x = t4
+    t5 = k + 1
+    k = t5
+    goto L1
+  L2:
+    t6 = total + n
+    total = t6
+
+==============================================================================
+ PHASE 5 (BONUS) - OPTIMISED THREE-ADDRESS CODE
+==============================================================================
+    x = 0.5
+    step = 1.25
+    total = 0.0
+    n = 4
+    k = 0
+  L1:
+    ifFalse k < n goto L2
+    t1 = x * step
+    t2 = t1 / 2
+    total = total + t2
+    x = x + 1
+    k = k + 1
+    goto L1
+  L2:
+    total = total + n
+
+==============================================================================
+ OPTIMISATIONS APPLIED
+==============================================================================
+* Constant folding (int to float conversion) total = 0   ==>   total = 0.0
+* Copy elimination                         t3 = total + t2   ;   total = t3   ==>   total = total + t2
+* Copy elimination                         t4 = x + 1   ;   x = t4   ==>   x = x + 1
+* Copy elimination                         t5 = k + 1   ;   k = t5   ==>   k = k + 1
+* Copy elimination                         t6 = total + n   ;   total = t6   ==>   total = total + n
+
+==============================================================================
+ OPTIMISATION CORRECTNESS CHECK (3AC interpreter)
+==============================================================================
+final values before optimisation: {'x': 4.5, 'step': 1.25, 'total': 9.0, 'n': 4, 'k': 4}
+final values after  optimisation: {'x': 4.5, 'step': 1.25, 'total': 9.0, 'n': 4, 'k': 4}
+Result: IDENTICAL - optimisation preserved the program's meaning.
+
+RESULT: program accepted by all phases.

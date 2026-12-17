@@ -1,0 +1,313 @@
+
+==============================================================================
+ SOURCE PROGRAM  (bonus_03_constant_branch.c)
+==============================================================================
+  1 | // EXPECT: ok
+  2 | // PURPOSE: constant loop condition is folded; a never-executed loop is removed as unreachable
+  3 | int x = 1, y = 0;
+  4 | for (y = 5; 1 > 2; y = y + 1) {
+  5 |     x = x + 1;
+  6 | }
+  7 | x = x + y;
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+------------+--------+------+-----+
+| #  | Token type | Lexeme | Line | Col |
++----+------------+--------+------+-----+
+| 1  | KEYWORD    | int    | 3    | 1   |
+| 2  | IDENTIFIER | x      | 3    | 5   |
+| 3  | ASSIGN_OP  | =      | 3    | 7   |
+| 4  | INT_CONST  | 1      | 3    | 9   |
+| 5  | DELIMITER  | ,      | 3    | 10  |
+| 6  | IDENTIFIER | y      | 3    | 12  |
+| 7  | ASSIGN_OP  | =      | 3    | 14  |
+| 8  | INT_CONST  | 0      | 3    | 16  |
+| 9  | DELIMITER  | ;      | 3    | 17  |
+| 10 | KEYWORD    | for    | 4    | 1   |
+| 11 | DELIMITER  | (      | 4    | 5   |
+| 12 | IDENTIFIER | y      | 4    | 6   |
+| 13 | ASSIGN_OP  | =      | 4    | 8   |
+| 14 | INT_CONST  | 5      | 4    | 10  |
+| 15 | DELIMITER  | ;      | 4    | 11  |
+| 16 | INT_CONST  | 1      | 4    | 13  |
+| 17 | REL_OP     | >      | 4    | 15  |
+| 18 | INT_CONST  | 2      | 4    | 17  |
+| 19 | DELIMITER  | ;      | 4    | 18  |
+| 20 | IDENTIFIER | y      | 4    | 20  |
+| 21 | ASSIGN_OP  | =      | 4    | 22  |
+| 22 | IDENTIFIER | y      | 4    | 24  |
+| 23 | ARITH_OP   | +      | 4    | 26  |
+| 24 | INT_CONST  | 1      | 4    | 28  |
+| 25 | DELIMITER  | )      | 4    | 29  |
+| 26 | DELIMITER  | {      | 4    | 31  |
+| 27 | IDENTIFIER | x      | 5    | 5   |
+| 28 | ASSIGN_OP  | =      | 5    | 7   |
+| 29 | IDENTIFIER | x      | 5    | 9   |
+| 30 | ARITH_OP   | +      | 5    | 11  |
+| 31 | INT_CONST  | 1      | 5    | 13  |
+| 32 | DELIMITER  | ;      | 5    | 14  |
+| 33 | DELIMITER  | }      | 6    | 1   |
+| 34 | IDENTIFIER | x      | 7    | 1   |
+| 35 | ASSIGN_OP  | =      | 7    | 3   |
+| 36 | IDENTIFIER | x      | 7    | 5   |
+| 37 | ARITH_OP   | +      | 7    | 7   |
+| 38 | IDENTIFIER | y      | 7    | 9   |
+| 39 | DELIMITER  | ;      | 7    | 10  |
+| 40 | EOF        | <EOF>  | 8    | 1   |
++----+------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+-------+
+| Name | 1st line | 1st col | Uses | Lines |
++------+----------+---------+------+-------+
+| x    | 3        | 5       | 5    | 3,5,7 |
+| y    | 3        | 12      | 5    | 3,4,7 |
++------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → = Expr                     
+       => int x = <Expr> <DeclTail> ; <StmtList>
+  9. Expr → Term ExprP                     
+       => int x = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 10. Term → Factor TermP                   
+       => int x = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 11. Factor → intconst                     
+       => int x = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 12. TermP → ε                             
+       => int x = 1 <ExprP> <DeclTail> ; <StmtList>
+ 13. ExprP → ε                             
+       => int x = 1 <DeclTail> ; <StmtList>
+ 14. DeclTail → , Declarator DeclTail      
+       => int x = 1 , <Declarator> <DeclTail> ; <StmtList>
+ 15. Declarator → id DeclInit              
+       => int x = 1 , id <DeclInit> <DeclTail> ; <StmtList>
+ 16. DeclInit → = Expr                     
+       => int x = 1 , y = <Expr> <DeclTail> ; <StmtList>
+ 17. Expr → Term ExprP                     
+       => int x = 1 , y = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 18. Term → Factor TermP                   
+       => int x = 1 , y = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 19. Factor → intconst                     
+       => int x = 1 , y = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 20. TermP → ε                             
+       => int x = 1 , y = 0 <ExprP> <DeclTail> ; <StmtList>
+ 21. ExprP → ε                             
+       => int x = 1 , y = 0 <DeclTail> ; <StmtList>
+ 22. DeclTail → ε                          
+       => int x = 1 , y = 0 ; <StmtList>
+ 23. StmtList → Stmt StmtList              
+       => int x = 1 , y = 0 ; <Stmt> <StmtList>
+ 24. Stmt → ForStmt                        
+       => int x = 1 , y = 0 ; <ForStmt> <StmtList>
+ 25. ForStmt → for ( ForInit ; Cond ; Assign ) Stmt
+       => int x = 1 , y = 0 ; for ( <ForInit> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 26. ForInit → Assign                      
+       => int x = 1 , y = 0 ; for ( <Assign> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 27. Assign → id = Expr                    
+       => int x = 1 , y = 0 ; for ( id = <Expr> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 28. Expr → Term ExprP                     
+       => int x = 1 , y = 0 ; for ( y = <Term> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 29. Term → Factor TermP                   
+       => int x = 1 , y = 0 ; for ( y = <Factor> <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 30. Factor → intconst                     
+       => int x = 1 , y = 0 ; for ( y = intconst <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 31. TermP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 32. ExprP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 33. Cond → Expr RelOp Expr                
+       => int x = 1 , y = 0 ; for ( y = 5 ; <Expr> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 34. Expr → Term ExprP                     
+       => int x = 1 , y = 0 ; for ( y = 5 ; <Term> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 35. Term → Factor TermP                   
+       => int x = 1 , y = 0 ; for ( y = 5 ; <Factor> <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 36. Factor → intconst                     
+       => int x = 1 , y = 0 ; for ( y = 5 ; intconst <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 37. TermP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 38. ExprP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 39. RelOp → >                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 40. Expr → Term ExprP                     
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > <Term> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 41. Term → Factor TermP                   
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > <Factor> <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 42. Factor → intconst                     
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > intconst <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 43. TermP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 44. ExprP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; <Assign> ) <Stmt> <StmtList>
+ 45. Assign → id = Expr                    
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; id = <Expr> ) <Stmt> <StmtList>
+ 46. Expr → Term ExprP                     
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = <Term> <ExprP> ) <Stmt> <StmtList>
+ 47. Term → Factor TermP                   
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+ 48. Factor → id                           
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = id <TermP> <ExprP> ) <Stmt> <StmtList>
+ 49. TermP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y <ExprP> ) <Stmt> <StmtList>
+ 50. ExprP → + Term ExprP                  
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + <Term> <ExprP> ) <Stmt> <StmtList>
+ 51. Term → Factor TermP                   
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+ 52. Factor → intconst                     
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + intconst <TermP> <ExprP> ) <Stmt> <StmtList>
+ 53. TermP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 <ExprP> ) <Stmt> <StmtList>
+ 54. ExprP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) <Stmt> <StmtList>
+ 55. Stmt → Block                          
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) <Block> <StmtList>
+ 56. Block → { StmtList }                  
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { <StmtList> } <StmtList>
+ 57. StmtList → Stmt StmtList              
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { <Stmt> <StmtList> } <StmtList>
+ 58. Stmt → Assign ;                       
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { <Assign> ; <StmtList> } <StmtList>
+ 59. Assign → id = Expr                    
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { id = <Expr> ; <StmtList> } <StmtList>
+ 60. Expr → Term ExprP                     
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = <Term> <ExprP> ; <StmtList> } <StmtList>
+ 61. Term → Factor TermP                   
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 62. Factor → id                           
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = id <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 63. TermP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x <ExprP> ; <StmtList> } <StmtList>
+ 64. ExprP → + Term ExprP                  
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + <Term> <ExprP> ; <StmtList> } <StmtList>
+ 65. Term → Factor TermP                   
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 66. Factor → intconst                     
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + intconst <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 67. TermP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 <ExprP> ; <StmtList> } <StmtList>
+ 68. ExprP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; <StmtList> } <StmtList>
+ 69. StmtList → ε                          
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } <StmtList>
+ 70. StmtList → Stmt StmtList              
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } <Stmt> <StmtList>
+ 71. Stmt → Assign ;                       
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } <Assign> ; <StmtList>
+ 72. Assign → id = Expr                    
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } id = <Expr> ; <StmtList>
+ 73. Expr → Term ExprP                     
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } x = <Term> <ExprP> ; <StmtList>
+ 74. Term → Factor TermP                   
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } x = <Factor> <TermP> <ExprP> ; <StmtList>
+ 75. Factor → id                           
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } x = id <TermP> <ExprP> ; <StmtList>
+ 76. TermP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } x = x <ExprP> ; <StmtList>
+ 77. ExprP → + Term ExprP                  
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } x = x + <Term> <ExprP> ; <StmtList>
+ 78. Term → Factor TermP                   
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } x = x + <Factor> <TermP> <ExprP> ; <StmtList>
+ 79. Factor → id                           
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } x = x + id <TermP> <ExprP> ; <StmtList>
+ 80. TermP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } x = x + y <ExprP> ; <StmtList>
+ 81. ExprP → ε                             
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } x = x + y ; <StmtList>
+ 82. StmtList → ε                          
+       => int x = 1 , y = 0 ; for ( y = 5 ; 1 > 2 ; y = y + 1 ) { x = x + 1 ; } x = x + y ;
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+Syntax OK - the token stream is a valid sentence of the grammar.
+
+==============================================================================
+ SEMANTIC DIAGNOSTICS
+==============================================================================
+No semantic errors or warnings.
+0 error(s), 0 warning(s).
+
+==============================================================================
+ SYMBOL TABLE (after semantic analysis)
+==============================================================================
++------+------+--------+-------+-----------+-------------+
+| Name | Type | Scope  | Level | Decl line | Initialised |
++------+------+--------+-------+-----------+-------------+
+| x    | int  | global | 0     | 3         | yes         |
+| y    | int  | global | 0     | 3         | yes         |
++------+------+--------+-------+-----------+-------------+
+
+==============================================================================
+ PHASE 4 (BONUS) - THREE-ADDRESS CODE
+==============================================================================
+    x = 1
+    y = 0
+    y = 5
+  L1:
+    ifFalse 1 > 2 goto L2
+    t1 = x + 1
+    x = t1
+    t2 = y + 1
+    y = t2
+    goto L1
+  L2:
+    t3 = x + y
+    x = t3
+
+==============================================================================
+ PHASE 5 (BONUS) - OPTIMISED THREE-ADDRESS CODE
+==============================================================================
+    x = 1
+    y = 0
+    y = 5
+  L1:
+  L2:
+    x = x + y
+
+==============================================================================
+ OPTIMISATIONS APPLIED
+==============================================================================
+* Constant folding (branch)                ifFalse 1 > 2 goto L2   ==>   goto L2
+* Dead-code elimination (unreachable)      t1 = x + 1   ==>   (removed)
+* Dead-code elimination (unreachable)      x = t1   ==>   (removed)
+* Dead-code elimination (unreachable)      t2 = y + 1   ==>   (removed)
+* Dead-code elimination (unreachable)      y = t2   ==>   (removed)
+* Dead-code elimination (unreachable)      goto L1   ==>   (removed)
+* Copy elimination                         t3 = x + y   ;   x = t3   ==>   x = x + y
+* Dead-code elimination (jump to next)     goto L2   ==>   (removed)
+
+==============================================================================
+ OPTIMISATION CORRECTNESS CHECK (3AC interpreter)
+==============================================================================
+final values before optimisation: {'x': 6, 'y': 5}
+final values after  optimisation: {'x': 6, 'y': 5}
+Result: IDENTICAL - optimisation preserved the program's meaning.
+
+RESULT: program accepted by all phases.

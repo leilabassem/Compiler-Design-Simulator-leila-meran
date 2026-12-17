@@ -1,0 +1,168 @@
+
+==============================================================================
+ SOURCE PROGRAM  (semantic_02_duplicate.c)
+==============================================================================
+  1 | // EXPECT: semantic_error
+  2 | // PURPOSE: duplicate declaration in the same scope (but legal redeclaration in an inner block)
+  3 | int count = 0;
+  4 | float count = 1.5;
+  5 | {
+  6 |     int count = 9;
+  7 | }
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+-------------+--------+------+-----+
+| #  | Token type  | Lexeme | Line | Col |
++----+-------------+--------+------+-----+
+| 1  | KEYWORD     | int    | 3    | 1   |
+| 2  | IDENTIFIER  | count  | 3    | 5   |
+| 3  | ASSIGN_OP   | =      | 3    | 11  |
+| 4  | INT_CONST   | 0      | 3    | 13  |
+| 5  | DELIMITER   | ;      | 3    | 14  |
+| 6  | KEYWORD     | float  | 4    | 1   |
+| 7  | IDENTIFIER  | count  | 4    | 7   |
+| 8  | ASSIGN_OP   | =      | 4    | 13  |
+| 9  | FLOAT_CONST | 1.5    | 4    | 15  |
+| 10 | DELIMITER   | ;      | 4    | 18  |
+| 11 | DELIMITER   | {      | 5    | 1   |
+| 12 | KEYWORD     | int    | 6    | 5   |
+| 13 | IDENTIFIER  | count  | 6    | 9   |
+| 14 | ASSIGN_OP   | =      | 6    | 15  |
+| 15 | INT_CONST   | 9      | 6    | 17  |
+| 16 | DELIMITER   | ;      | 6    | 18  |
+| 17 | DELIMITER   | }      | 7    | 1   |
+| 18 | EOF         | <EOF>  | 8    | 1   |
++----+-------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++-------+----------+---------+------+-------+
+| Name  | 1st line | 1st col | Uses | Lines |
++-------+----------+---------+------+-------+
+| count | 3        | 5       | 3    | 3,4,6 |
++-------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → = Expr                     
+       => int count = <Expr> <DeclTail> ; <StmtList>
+  9. Expr → Term ExprP                     
+       => int count = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 10. Term → Factor TermP                   
+       => int count = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 11. Factor → intconst                     
+       => int count = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 12. TermP → ε                             
+       => int count = 0 <ExprP> <DeclTail> ; <StmtList>
+ 13. ExprP → ε                             
+       => int count = 0 <DeclTail> ; <StmtList>
+ 14. DeclTail → ε                          
+       => int count = 0 ; <StmtList>
+ 15. StmtList → Stmt StmtList              
+       => int count = 0 ; <Stmt> <StmtList>
+ 16. Stmt → Decl                           
+       => int count = 0 ; <Decl> <StmtList>
+ 17. Decl → Type DeclList ;                
+       => int count = 0 ; <Type> <DeclList> ; <StmtList>
+ 18. Type → float                          
+       => int count = 0 ; float <DeclList> ; <StmtList>
+ 19. DeclList → Declarator DeclTail        
+       => int count = 0 ; float <Declarator> <DeclTail> ; <StmtList>
+ 20. Declarator → id DeclInit              
+       => int count = 0 ; float id <DeclInit> <DeclTail> ; <StmtList>
+ 21. DeclInit → = Expr                     
+       => int count = 0 ; float count = <Expr> <DeclTail> ; <StmtList>
+ 22. Expr → Term ExprP                     
+       => int count = 0 ; float count = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 23. Term → Factor TermP                   
+       => int count = 0 ; float count = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 24. Factor → floatconst                   
+       => int count = 0 ; float count = floatconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 25. TermP → ε                             
+       => int count = 0 ; float count = 1.5 <ExprP> <DeclTail> ; <StmtList>
+ 26. ExprP → ε                             
+       => int count = 0 ; float count = 1.5 <DeclTail> ; <StmtList>
+ 27. DeclTail → ε                          
+       => int count = 0 ; float count = 1.5 ; <StmtList>
+ 28. StmtList → Stmt StmtList              
+       => int count = 0 ; float count = 1.5 ; <Stmt> <StmtList>
+ 29. Stmt → Block                          
+       => int count = 0 ; float count = 1.5 ; <Block> <StmtList>
+ 30. Block → { StmtList }                  
+       => int count = 0 ; float count = 1.5 ; { <StmtList> } <StmtList>
+ 31. StmtList → Stmt StmtList              
+       => int count = 0 ; float count = 1.5 ; { <Stmt> <StmtList> } <StmtList>
+ 32. Stmt → Decl                           
+       => int count = 0 ; float count = 1.5 ; { <Decl> <StmtList> } <StmtList>
+ 33. Decl → Type DeclList ;                
+       => int count = 0 ; float count = 1.5 ; { <Type> <DeclList> ; <StmtList> } <StmtList>
+ 34. Type → int                            
+       => int count = 0 ; float count = 1.5 ; { int <DeclList> ; <StmtList> } <StmtList>
+ 35. DeclList → Declarator DeclTail        
+       => int count = 0 ; float count = 1.5 ; { int <Declarator> <DeclTail> ; <StmtList> } <StmtList>
+ 36. Declarator → id DeclInit              
+       => int count = 0 ; float count = 1.5 ; { int id <DeclInit> <DeclTail> ; <StmtList> } <StmtList>
+ 37. DeclInit → = Expr                     
+       => int count = 0 ; float count = 1.5 ; { int count = <Expr> <DeclTail> ; <StmtList> } <StmtList>
+ 38. Expr → Term ExprP                     
+       => int count = 0 ; float count = 1.5 ; { int count = <Term> <ExprP> <DeclTail> ; <StmtList> } <StmtList>
+ 39. Term → Factor TermP                   
+       => int count = 0 ; float count = 1.5 ; { int count = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList> } <StmtList>
+ 40. Factor → intconst                     
+       => int count = 0 ; float count = 1.5 ; { int count = intconst <TermP> <ExprP> <DeclTail> ; <StmtList> } <StmtList>
+ 41. TermP → ε                             
+       => int count = 0 ; float count = 1.5 ; { int count = 9 <ExprP> <DeclTail> ; <StmtList> } <StmtList>
+ 42. ExprP → ε                             
+       => int count = 0 ; float count = 1.5 ; { int count = 9 <DeclTail> ; <StmtList> } <StmtList>
+ 43. DeclTail → ε                          
+       => int count = 0 ; float count = 1.5 ; { int count = 9 ; <StmtList> } <StmtList>
+ 44. StmtList → ε                          
+       => int count = 0 ; float count = 1.5 ; { int count = 9 ; } <StmtList>
+ 45. StmtList → ε                          
+       => int count = 0 ; float count = 1.5 ; { int count = 9 ; }
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+Syntax OK - the token stream is a valid sentence of the grammar.
+
+==============================================================================
+ SEMANTIC DIAGNOSTICS
+==============================================================================
+[Semantic Error] line 4, col 7: Duplicate declaration - 'count' is already declared in scope 'global' (first declared at line 3, col 5)
+1 error(s), 0 warning(s).
+
+==============================================================================
+ SYMBOL TABLE (after semantic analysis)
+==============================================================================
++-------+------+--------+-------+-----------+-------------+
+| Name  | Type | Scope  | Level | Decl line | Initialised |
++-------+------+--------+-------+-----------+-------------+
+| count | int  | global | 0     | 3         | yes         |
+| count | int  | block1 | 1     | 6         | yes         |
++-------+------+--------+-------+-----------+-------------+

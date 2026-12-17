@@ -1,0 +1,190 @@
+
+==============================================================================
+ SOURCE PROGRAM  (semantic_04_invalid_operands.c)
+==============================================================================
+  1 | // EXPECT: semantic_error
+  2 | // PURPOSE: '%' with a float operand; division by a literal zero
+  3 | float f = 5.5;
+  4 | int a = 10, r;
+  5 | r = a % f;
+  6 | r = a / 0;
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+-------------+--------+------+-----+
+| #  | Token type  | Lexeme | Line | Col |
++----+-------------+--------+------+-----+
+| 1  | KEYWORD     | float  | 3    | 1   |
+| 2  | IDENTIFIER  | f      | 3    | 7   |
+| 3  | ASSIGN_OP   | =      | 3    | 9   |
+| 4  | FLOAT_CONST | 5.5    | 3    | 11  |
+| 5  | DELIMITER   | ;      | 3    | 14  |
+| 6  | KEYWORD     | int    | 4    | 1   |
+| 7  | IDENTIFIER  | a      | 4    | 5   |
+| 8  | ASSIGN_OP   | =      | 4    | 7   |
+| 9  | INT_CONST   | 10     | 4    | 9   |
+| 10 | DELIMITER   | ,      | 4    | 11  |
+| 11 | IDENTIFIER  | r      | 4    | 13  |
+| 12 | DELIMITER   | ;      | 4    | 14  |
+| 13 | IDENTIFIER  | r      | 5    | 1   |
+| 14 | ASSIGN_OP   | =      | 5    | 3   |
+| 15 | IDENTIFIER  | a      | 5    | 5   |
+| 16 | ARITH_OP    | %      | 5    | 7   |
+| 17 | IDENTIFIER  | f      | 5    | 9   |
+| 18 | DELIMITER   | ;      | 5    | 10  |
+| 19 | IDENTIFIER  | r      | 6    | 1   |
+| 20 | ASSIGN_OP   | =      | 6    | 3   |
+| 21 | IDENTIFIER  | a      | 6    | 5   |
+| 22 | ARITH_OP    | /      | 6    | 7   |
+| 23 | INT_CONST   | 0      | 6    | 9   |
+| 24 | DELIMITER   | ;      | 6    | 10  |
+| 25 | EOF         | <EOF>  | 7    | 1   |
++----+-------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+-------+
+| Name | 1st line | 1st col | Uses | Lines |
++------+----------+---------+------+-------+
+| f    | 3        | 7       | 2    | 3,5   |
+| a    | 4        | 5       | 3    | 4,5,6 |
+| r    | 4        | 13      | 3    | 4,5,6 |
++------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → float                          
+       => float <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => float <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => float id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → = Expr                     
+       => float f = <Expr> <DeclTail> ; <StmtList>
+  9. Expr → Term ExprP                     
+       => float f = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 10. Term → Factor TermP                   
+       => float f = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 11. Factor → floatconst                   
+       => float f = floatconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 12. TermP → ε                             
+       => float f = 5.5 <ExprP> <DeclTail> ; <StmtList>
+ 13. ExprP → ε                             
+       => float f = 5.5 <DeclTail> ; <StmtList>
+ 14. DeclTail → ε                          
+       => float f = 5.5 ; <StmtList>
+ 15. StmtList → Stmt StmtList              
+       => float f = 5.5 ; <Stmt> <StmtList>
+ 16. Stmt → Decl                           
+       => float f = 5.5 ; <Decl> <StmtList>
+ 17. Decl → Type DeclList ;                
+       => float f = 5.5 ; <Type> <DeclList> ; <StmtList>
+ 18. Type → int                            
+       => float f = 5.5 ; int <DeclList> ; <StmtList>
+ 19. DeclList → Declarator DeclTail        
+       => float f = 5.5 ; int <Declarator> <DeclTail> ; <StmtList>
+ 20. Declarator → id DeclInit              
+       => float f = 5.5 ; int id <DeclInit> <DeclTail> ; <StmtList>
+ 21. DeclInit → = Expr                     
+       => float f = 5.5 ; int a = <Expr> <DeclTail> ; <StmtList>
+ 22. Expr → Term ExprP                     
+       => float f = 5.5 ; int a = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 23. Term → Factor TermP                   
+       => float f = 5.5 ; int a = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 24. Factor → intconst                     
+       => float f = 5.5 ; int a = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 25. TermP → ε                             
+       => float f = 5.5 ; int a = 10 <ExprP> <DeclTail> ; <StmtList>
+ 26. ExprP → ε                             
+       => float f = 5.5 ; int a = 10 <DeclTail> ; <StmtList>
+ 27. DeclTail → , Declarator DeclTail      
+       => float f = 5.5 ; int a = 10 , <Declarator> <DeclTail> ; <StmtList>
+ 28. Declarator → id DeclInit              
+       => float f = 5.5 ; int a = 10 , id <DeclInit> <DeclTail> ; <StmtList>
+ 29. DeclInit → ε                          
+       => float f = 5.5 ; int a = 10 , r <DeclTail> ; <StmtList>
+ 30. DeclTail → ε                          
+       => float f = 5.5 ; int a = 10 , r ; <StmtList>
+ 31. StmtList → Stmt StmtList              
+       => float f = 5.5 ; int a = 10 , r ; <Stmt> <StmtList>
+ 32. Stmt → Assign ;                       
+       => float f = 5.5 ; int a = 10 , r ; <Assign> ; <StmtList>
+ 33. Assign → id = Expr                    
+       => float f = 5.5 ; int a = 10 , r ; id = <Expr> ; <StmtList>
+ 34. Expr → Term ExprP                     
+       => float f = 5.5 ; int a = 10 , r ; r = <Term> <ExprP> ; <StmtList>
+ 35. Term → Factor TermP                   
+       => float f = 5.5 ; int a = 10 , r ; r = <Factor> <TermP> <ExprP> ; <StmtList>
+ 36. Factor → id                           
+       => float f = 5.5 ; int a = 10 , r ; r = id <TermP> <ExprP> ; <StmtList>
+ 37. TermP → % Factor TermP                
+       => float f = 5.5 ; int a = 10 , r ; r = a % <Factor> <TermP> <ExprP> ; <StmtList>
+ 38. Factor → id                           
+       => float f = 5.5 ; int a = 10 , r ; r = a % id <TermP> <ExprP> ; <StmtList>
+ 39. TermP → ε                             
+       => float f = 5.5 ; int a = 10 , r ; r = a % f <ExprP> ; <StmtList>
+ 40. ExprP → ε                             
+       => float f = 5.5 ; int a = 10 , r ; r = a % f ; <StmtList>
+ 41. StmtList → Stmt StmtList              
+       => float f = 5.5 ; int a = 10 , r ; r = a % f ; <Stmt> <StmtList>
+ 42. Stmt → Assign ;                       
+       => float f = 5.5 ; int a = 10 , r ; r = a % f ; <Assign> ; <StmtList>
+ 43. Assign → id = Expr                    
+       => float f = 5.5 ; int a = 10 , r ; r = a % f ; id = <Expr> ; <StmtList>
+ 44. Expr → Term ExprP                     
+       => float f = 5.5 ; int a = 10 , r ; r = a % f ; r = <Term> <ExprP> ; <StmtList>
+ 45. Term → Factor TermP                   
+       => float f = 5.5 ; int a = 10 , r ; r = a % f ; r = <Factor> <TermP> <ExprP> ; <StmtList>
+ 46. Factor → id                           
+       => float f = 5.5 ; int a = 10 , r ; r = a % f ; r = id <TermP> <ExprP> ; <StmtList>
+ 47. TermP → / Factor TermP                
+       => float f = 5.5 ; int a = 10 , r ; r = a % f ; r = a / <Factor> <TermP> <ExprP> ; <StmtList>
+ 48. Factor → intconst                     
+       => float f = 5.5 ; int a = 10 , r ; r = a % f ; r = a / intconst <TermP> <ExprP> ; <StmtList>
+ 49. TermP → ε                             
+       => float f = 5.5 ; int a = 10 , r ; r = a % f ; r = a / 0 <ExprP> ; <StmtList>
+ 50. ExprP → ε                             
+       => float f = 5.5 ; int a = 10 , r ; r = a % f ; r = a / 0 ; <StmtList>
+ 51. StmtList → ε                          
+       => float f = 5.5 ; int a = 10 , r ; r = a % f ; r = a / 0 ;
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+Syntax OK - the token stream is a valid sentence of the grammar.
+
+==============================================================================
+ SEMANTIC DIAGNOSTICS
+==============================================================================
+[Semantic Error] line 5, col 7: Invalid operand type - operator '%' requires int operands but got int and float
+[Semantic Error] line 6, col 7: Division by zero - right operand of '/' is the literal constant 0
+2 error(s), 0 warning(s).
+
+==============================================================================
+ SYMBOL TABLE (after semantic analysis)
+==============================================================================
++------+-------+--------+-------+-----------+-------------+
+| Name | Type  | Scope  | Level | Decl line | Initialised |
++------+-------+--------+-------+-----------+-------------+
+| f    | float | global | 0     | 3         | yes         |
+| a    | int   | global | 0     | 4         | yes         |
+| r    | int   | global | 0     | 4         | yes         |
++------+-------+--------+-------+-----------+-------------+

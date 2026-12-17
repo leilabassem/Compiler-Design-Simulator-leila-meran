@@ -1,0 +1,601 @@
+
+==============================================================================
+ SOURCE PROGRAM  (valid_02_precedence_nested.c)
+==============================================================================
+  1 | // EXPECT: ok
+  2 | // PURPOSE: operator precedence, parentheses, unary minus, % on ints, nested for loops and blocks
+  3 | int a = 7, b = 3, r;
+  4 | r = a + b * 2 - (a - b) % 3;
+  5 | r = -(r + 1) * 2;
+  6 | int i, j, count = 0;
+  7 | for (i = 0; i < 3; i = i + 1)
+  8 |     for (j = 0; j < 3; j = j + 1) {
+  9 |         count = count + i * j;
+ 10 |     }
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+------------+--------+------+-----+
+| #  | Token type | Lexeme | Line | Col |
++----+------------+--------+------+-----+
+| 1  | KEYWORD    | int    | 3    | 1   |
+| 2  | IDENTIFIER | a      | 3    | 5   |
+| 3  | ASSIGN_OP  | =      | 3    | 7   |
+| 4  | INT_CONST  | 7      | 3    | 9   |
+| 5  | DELIMITER  | ,      | 3    | 10  |
+| 6  | IDENTIFIER | b      | 3    | 12  |
+| 7  | ASSIGN_OP  | =      | 3    | 14  |
+| 8  | INT_CONST  | 3      | 3    | 16  |
+| 9  | DELIMITER  | ,      | 3    | 17  |
+| 10 | IDENTIFIER | r      | 3    | 19  |
+| 11 | DELIMITER  | ;      | 3    | 20  |
+| 12 | IDENTIFIER | r      | 4    | 1   |
+| 13 | ASSIGN_OP  | =      | 4    | 3   |
+| 14 | IDENTIFIER | a      | 4    | 5   |
+| 15 | ARITH_OP   | +      | 4    | 7   |
+| 16 | IDENTIFIER | b      | 4    | 9   |
+| 17 | ARITH_OP   | *      | 4    | 11  |
+| 18 | INT_CONST  | 2      | 4    | 13  |
+| 19 | ARITH_OP   | -      | 4    | 15  |
+| 20 | DELIMITER  | (      | 4    | 17  |
+| 21 | IDENTIFIER | a      | 4    | 18  |
+| 22 | ARITH_OP   | -      | 4    | 20  |
+| 23 | IDENTIFIER | b      | 4    | 22  |
+| 24 | DELIMITER  | )      | 4    | 23  |
+| 25 | ARITH_OP   | %      | 4    | 25  |
+| 26 | INT_CONST  | 3      | 4    | 27  |
+| 27 | DELIMITER  | ;      | 4    | 28  |
+| 28 | IDENTIFIER | r      | 5    | 1   |
+| 29 | ASSIGN_OP  | =      | 5    | 3   |
+| 30 | ARITH_OP   | -      | 5    | 5   |
+| 31 | DELIMITER  | (      | 5    | 6   |
+| 32 | IDENTIFIER | r      | 5    | 7   |
+| 33 | ARITH_OP   | +      | 5    | 9   |
+| 34 | INT_CONST  | 1      | 5    | 11  |
+| 35 | DELIMITER  | )      | 5    | 12  |
+| 36 | ARITH_OP   | *      | 5    | 14  |
+| 37 | INT_CONST  | 2      | 5    | 16  |
+| 38 | DELIMITER  | ;      | 5    | 17  |
+| 39 | KEYWORD    | int    | 6    | 1   |
+| 40 | IDENTIFIER | i      | 6    | 5   |
+| 41 | DELIMITER  | ,      | 6    | 6   |
+| 42 | IDENTIFIER | j      | 6    | 8   |
+| 43 | DELIMITER  | ,      | 6    | 9   |
+| 44 | IDENTIFIER | count  | 6    | 11  |
+| 45 | ASSIGN_OP  | =      | 6    | 17  |
+| 46 | INT_CONST  | 0      | 6    | 19  |
+| 47 | DELIMITER  | ;      | 6    | 20  |
+| 48 | KEYWORD    | for    | 7    | 1   |
+| 49 | DELIMITER  | (      | 7    | 5   |
+| 50 | IDENTIFIER | i      | 7    | 6   |
+| 51 | ASSIGN_OP  | =      | 7    | 8   |
+| 52 | INT_CONST  | 0      | 7    | 10  |
+| 53 | DELIMITER  | ;      | 7    | 11  |
+| 54 | IDENTIFIER | i      | 7    | 13  |
+| 55 | REL_OP     | <      | 7    | 15  |
+| 56 | INT_CONST  | 3      | 7    | 17  |
+| 57 | DELIMITER  | ;      | 7    | 18  |
+| 58 | IDENTIFIER | i      | 7    | 20  |
+| 59 | ASSIGN_OP  | =      | 7    | 22  |
+| 60 | IDENTIFIER | i      | 7    | 24  |
+| 61 | ARITH_OP   | +      | 7    | 26  |
+| 62 | INT_CONST  | 1      | 7    | 28  |
+| 63 | DELIMITER  | )      | 7    | 29  |
+| 64 | KEYWORD    | for    | 8    | 5   |
+| 65 | DELIMITER  | (      | 8    | 9   |
+| 66 | IDENTIFIER | j      | 8    | 10  |
+| 67 | ASSIGN_OP  | =      | 8    | 12  |
+| 68 | INT_CONST  | 0      | 8    | 14  |
+| 69 | DELIMITER  | ;      | 8    | 15  |
+| 70 | IDENTIFIER | j      | 8    | 17  |
+| 71 | REL_OP     | <      | 8    | 19  |
+| 72 | INT_CONST  | 3      | 8    | 21  |
+| 73 | DELIMITER  | ;      | 8    | 22  |
+| 74 | IDENTIFIER | j      | 8    | 24  |
+| 75 | ASSIGN_OP  | =      | 8    | 26  |
+| 76 | IDENTIFIER | j      | 8    | 28  |
+| 77 | ARITH_OP   | +      | 8    | 30  |
+| 78 | INT_CONST  | 1      | 8    | 32  |
+| 79 | DELIMITER  | )      | 8    | 33  |
+| 80 | DELIMITER  | {      | 8    | 35  |
+| 81 | IDENTIFIER | count  | 9    | 9   |
+| 82 | ASSIGN_OP  | =      | 9    | 15  |
+| 83 | IDENTIFIER | count  | 9    | 17  |
+| 84 | ARITH_OP   | +      | 9    | 23  |
+| 85 | IDENTIFIER | i      | 9    | 25  |
+| 86 | ARITH_OP   | *      | 9    | 27  |
+| 87 | IDENTIFIER | j      | 9    | 29  |
+| 88 | DELIMITER  | ;      | 9    | 30  |
+| 89 | DELIMITER  | }      | 10   | 5   |
+| 90 | EOF        | <EOF>  | 11   | 1   |
++----+------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++-------+----------+---------+------+-------+
+| Name  | 1st line | 1st col | Uses | Lines |
++-------+----------+---------+------+-------+
+| a     | 3        | 5       | 3    | 3,4   |
+| b     | 3        | 12      | 3    | 3,4   |
+| r     | 3        | 19      | 4    | 3,4,5 |
+| i     | 6        | 5       | 6    | 6,7,9 |
+| j     | 6        | 8       | 6    | 6,8,9 |
+| count | 6        | 11      | 3    | 6,9   |
++-------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → = Expr                     
+       => int a = <Expr> <DeclTail> ; <StmtList>
+  9. Expr → Term ExprP                     
+       => int a = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 10. Term → Factor TermP                   
+       => int a = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 11. Factor → intconst                     
+       => int a = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 12. TermP → ε                             
+       => int a = 7 <ExprP> <DeclTail> ; <StmtList>
+ 13. ExprP → ε                             
+       => int a = 7 <DeclTail> ; <StmtList>
+ 14. DeclTail → , Declarator DeclTail      
+       => int a = 7 , <Declarator> <DeclTail> ; <StmtList>
+ 15. Declarator → id DeclInit              
+       => int a = 7 , id <DeclInit> <DeclTail> ; <StmtList>
+ 16. DeclInit → = Expr                     
+       => int a = 7 , b = <Expr> <DeclTail> ; <StmtList>
+ 17. Expr → Term ExprP                     
+       => int a = 7 , b = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 18. Term → Factor TermP                   
+       => int a = 7 , b = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 19. Factor → intconst                     
+       => int a = 7 , b = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 20. TermP → ε                             
+       => int a = 7 , b = 3 <ExprP> <DeclTail> ; <StmtList>
+ 21. ExprP → ε                             
+       => int a = 7 , b = 3 <DeclTail> ; <StmtList>
+ 22. DeclTail → , Declarator DeclTail      
+       => int a = 7 , b = 3 , <Declarator> <DeclTail> ; <StmtList>
+ 23. Declarator → id DeclInit              
+       => int a = 7 , b = 3 , id <DeclInit> <DeclTail> ; <StmtList>
+ 24. DeclInit → ε                          
+       => int a = 7 , b = 3 , r <DeclTail> ; <StmtList>
+ 25. DeclTail → ε                          
+       => int a = 7 , b = 3 , r ; <StmtList>
+ 26. StmtList → Stmt StmtList              
+       => int a = 7 , b = 3 , r ; <Stmt> <StmtList>
+ 27. Stmt → Assign ;                       
+       => int a = 7 , b = 3 , r ; <Assign> ; <StmtList>
+ 28. Assign → id = Expr                    
+       => int a = 7 , b = 3 , r ; id = <Expr> ; <StmtList>
+ 29. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = <Term> <ExprP> ; <StmtList>
+ 30. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = <Factor> <TermP> <ExprP> ; <StmtList>
+ 31. Factor → id                           
+       => int a = 7 , b = 3 , r ; r = id <TermP> <ExprP> ; <StmtList>
+ 32. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a <ExprP> ; <StmtList>
+ 33. ExprP → + Term ExprP                  
+       => int a = 7 , b = 3 , r ; r = a + <Term> <ExprP> ; <StmtList>
+ 34. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + <Factor> <TermP> <ExprP> ; <StmtList>
+ 35. Factor → id                           
+       => int a = 7 , b = 3 , r ; r = a + id <TermP> <ExprP> ; <StmtList>
+ 36. TermP → * Factor TermP                
+       => int a = 7 , b = 3 , r ; r = a + b * <Factor> <TermP> <ExprP> ; <StmtList>
+ 37. Factor → intconst                     
+       => int a = 7 , b = 3 , r ; r = a + b * intconst <TermP> <ExprP> ; <StmtList>
+ 38. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 <ExprP> ; <StmtList>
+ 39. ExprP → - Term ExprP                  
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - <Term> <ExprP> ; <StmtList>
+ 40. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - <Factor> <TermP> <ExprP> ; <StmtList>
+ 41. Factor → ( Expr )                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( <Expr> ) <TermP> <ExprP> ; <StmtList>
+ 42. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( <Term> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 43. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( <Factor> <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 44. Factor → id                           
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( id <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 45. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 46. ExprP → - Term ExprP                  
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - <Term> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 47. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - <Factor> <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 48. Factor → id                           
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - id <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 49. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 50. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) <TermP> <ExprP> ; <StmtList>
+ 51. TermP → % Factor TermP                
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % <Factor> <TermP> <ExprP> ; <StmtList>
+ 52. Factor → intconst                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % intconst <TermP> <ExprP> ; <StmtList>
+ 53. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 <ExprP> ; <StmtList>
+ 54. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; <StmtList>
+ 55. StmtList → Stmt StmtList              
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; <Stmt> <StmtList>
+ 56. Stmt → Assign ;                       
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; <Assign> ; <StmtList>
+ 57. Assign → id = Expr                    
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; id = <Expr> ; <StmtList>
+ 58. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = <Term> <ExprP> ; <StmtList>
+ 59. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = <Factor> <TermP> <ExprP> ; <StmtList>
+ 60. Factor → - Factor                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - <Factor> <TermP> <ExprP> ; <StmtList>
+ 61. Factor → ( Expr )                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( <Expr> ) <TermP> <ExprP> ; <StmtList>
+ 62. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( <Term> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 63. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( <Factor> <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 64. Factor → id                           
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( id <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 65. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 66. ExprP → + Term ExprP                  
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + <Term> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 67. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + <Factor> <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 68. Factor → intconst                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + intconst <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 69. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 70. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) <TermP> <ExprP> ; <StmtList>
+ 71. TermP → * Factor TermP                
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * <Factor> <TermP> <ExprP> ; <StmtList>
+ 72. Factor → intconst                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * intconst <TermP> <ExprP> ; <StmtList>
+ 73. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 <ExprP> ; <StmtList>
+ 74. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; <StmtList>
+ 75. StmtList → Stmt StmtList              
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; <Stmt> <StmtList>
+ 76. Stmt → Decl                           
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; <Decl> <StmtList>
+ 77. Decl → Type DeclList ;                
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; <Type> <DeclList> ; <StmtList>
+ 78. Type → int                            
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int <DeclList> ; <StmtList>
+ 79. DeclList → Declarator DeclTail        
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int <Declarator> <DeclTail> ; <StmtList>
+ 80. Declarator → id DeclInit              
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int id <DeclInit> <DeclTail> ; <StmtList>
+ 81. DeclInit → ε                          
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i <DeclTail> ; <StmtList>
+ 82. DeclTail → , Declarator DeclTail      
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , <Declarator> <DeclTail> ; <StmtList>
+ 83. Declarator → id DeclInit              
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , id <DeclInit> <DeclTail> ; <StmtList>
+ 84. DeclInit → ε                          
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j <DeclTail> ; <StmtList>
+ 85. DeclTail → , Declarator DeclTail      
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , <Declarator> <DeclTail> ; <StmtList>
+ 86. Declarator → id DeclInit              
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , id <DeclInit> <DeclTail> ; <StmtList>
+ 87. DeclInit → = Expr                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = <Expr> <DeclTail> ; <StmtList>
+ 88. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 89. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 90. Factor → intconst                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 91. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 <ExprP> <DeclTail> ; <StmtList>
+ 92. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 <DeclTail> ; <StmtList>
+ 93. DeclTail → ε                          
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; <StmtList>
+ 94. StmtList → Stmt StmtList              
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; <Stmt> <StmtList>
+ 95. Stmt → ForStmt                        
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; <ForStmt> <StmtList>
+ 96. ForStmt → for ( ForInit ; Cond ; Assign ) Stmt
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( <ForInit> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 97. ForInit → Assign                      
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( <Assign> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 98. Assign → id = Expr                    
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( id = <Expr> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 99. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = <Term> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+100. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = <Factor> <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+101. Factor → intconst                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = intconst <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+102. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+103. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+104. Cond → Expr RelOp Expr                
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; <Expr> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+105. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; <Term> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+106. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; <Factor> <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+107. Factor → id                           
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; id <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+108. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+109. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+110. RelOp → <                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < <Expr> ; <Assign> ) <Stmt> <StmtList>
+111. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < <Term> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+112. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < <Factor> <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+113. Factor → intconst                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < intconst <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+114. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 <ExprP> ; <Assign> ) <Stmt> <StmtList>
+115. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; <Assign> ) <Stmt> <StmtList>
+116. Assign → id = Expr                    
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; id = <Expr> ) <Stmt> <StmtList>
+117. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = <Term> <ExprP> ) <Stmt> <StmtList>
+118. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+119. Factor → id                           
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = id <TermP> <ExprP> ) <Stmt> <StmtList>
+120. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i <ExprP> ) <Stmt> <StmtList>
+121. ExprP → + Term ExprP                  
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + <Term> <ExprP> ) <Stmt> <StmtList>
+122. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+123. Factor → intconst                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + intconst <TermP> <ExprP> ) <Stmt> <StmtList>
+124. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 <ExprP> ) <Stmt> <StmtList>
+125. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) <Stmt> <StmtList>
+126. Stmt → ForStmt                        
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) <ForStmt> <StmtList>
+127. ForStmt → for ( ForInit ; Cond ; Assign ) Stmt
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( <ForInit> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+128. ForInit → Assign                      
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( <Assign> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+129. Assign → id = Expr                    
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( id = <Expr> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+130. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = <Term> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+131. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = <Factor> <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+132. Factor → intconst                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = intconst <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+133. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+134. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+135. Cond → Expr RelOp Expr                
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; <Expr> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+136. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; <Term> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+137. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; <Factor> <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+138. Factor → id                           
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; id <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+139. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+140. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+141. RelOp → <                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < <Expr> ; <Assign> ) <Stmt> <StmtList>
+142. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < <Term> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+143. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < <Factor> <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+144. Factor → intconst                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < intconst <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+145. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 <ExprP> ; <Assign> ) <Stmt> <StmtList>
+146. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; <Assign> ) <Stmt> <StmtList>
+147. Assign → id = Expr                    
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; id = <Expr> ) <Stmt> <StmtList>
+148. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = <Term> <ExprP> ) <Stmt> <StmtList>
+149. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+150. Factor → id                           
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = id <TermP> <ExprP> ) <Stmt> <StmtList>
+151. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j <ExprP> ) <Stmt> <StmtList>
+152. ExprP → + Term ExprP                  
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + <Term> <ExprP> ) <Stmt> <StmtList>
+153. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+154. Factor → intconst                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + intconst <TermP> <ExprP> ) <Stmt> <StmtList>
+155. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 <ExprP> ) <Stmt> <StmtList>
+156. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) <Stmt> <StmtList>
+157. Stmt → Block                          
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) <Block> <StmtList>
+158. Block → { StmtList }                  
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { <StmtList> } <StmtList>
+159. StmtList → Stmt StmtList              
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { <Stmt> <StmtList> } <StmtList>
+160. Stmt → Assign ;                       
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { <Assign> ; <StmtList> } <StmtList>
+161. Assign → id = Expr                    
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { id = <Expr> ; <StmtList> } <StmtList>
+162. Expr → Term ExprP                     
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = <Term> <ExprP> ; <StmtList> } <StmtList>
+163. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+164. Factor → id                           
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = id <TermP> <ExprP> ; <StmtList> } <StmtList>
+165. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = count <ExprP> ; <StmtList> } <StmtList>
+166. ExprP → + Term ExprP                  
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = count + <Term> <ExprP> ; <StmtList> } <StmtList>
+167. Term → Factor TermP                   
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = count + <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+168. Factor → id                           
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = count + id <TermP> <ExprP> ; <StmtList> } <StmtList>
+169. TermP → * Factor TermP                
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = count + i * <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+170. Factor → id                           
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = count + i * id <TermP> <ExprP> ; <StmtList> } <StmtList>
+171. TermP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = count + i * j <ExprP> ; <StmtList> } <StmtList>
+172. ExprP → ε                             
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = count + i * j ; <StmtList> } <StmtList>
+173. StmtList → ε                          
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = count + i * j ; } <StmtList>
+174. StmtList → ε                          
+       => int a = 7 , b = 3 , r ; r = a + b * 2 - ( a - b ) % 3 ; r = - ( r + 1 ) * 2 ; int i , j , count = 0 ; for ( i = 0 ; i < 3 ; i = i + 1 ) for ( j = 0 ; j < 3 ; j = j + 1 ) { count = count + i * j ; }
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+Syntax OK - the token stream is a valid sentence of the grammar.
+
+==============================================================================
+ SEMANTIC DIAGNOSTICS
+==============================================================================
+No semantic errors or warnings.
+0 error(s), 0 warning(s).
+
+==============================================================================
+ SYMBOL TABLE (after semantic analysis)
+==============================================================================
++-------+------+--------+-------+-----------+-------------+
+| Name  | Type | Scope  | Level | Decl line | Initialised |
++-------+------+--------+-------+-----------+-------------+
+| a     | int  | global | 0     | 3         | yes         |
+| b     | int  | global | 0     | 3         | yes         |
+| r     | int  | global | 0     | 3         | yes         |
+| i     | int  | global | 0     | 6         | yes         |
+| j     | int  | global | 0     | 6         | yes         |
+| count | int  | global | 0     | 6         | yes         |
++-------+------+--------+-------+-----------+-------------+
+
+==============================================================================
+ PHASE 4 (BONUS) - THREE-ADDRESS CODE
+==============================================================================
+    a = 7
+    b = 3
+    t1 = b * 2
+    t2 = a + t1
+    t3 = a - b
+    t4 = t3 % 3
+    t5 = t2 - t4
+    r = t5
+    t6 = r + 1
+    t7 = -t6
+    t8 = t7 * 2
+    r = t8
+    count = 0
+    i = 0
+  L1:
+    ifFalse i < 3 goto L2
+    j = 0
+  L3:
+    ifFalse j < 3 goto L4
+    t9 = i * j
+    t10 = count + t9
+    count = t10
+    t11 = j + 1
+    j = t11
+    goto L3
+  L4:
+    t12 = i + 1
+    i = t12
+    goto L1
+  L2:
+
+==============================================================================
+ PHASE 5 (BONUS) - OPTIMISED THREE-ADDRESS CODE
+==============================================================================
+    a = 7
+    b = 3
+    r = 12
+    r = -26
+    count = 0
+    i = 0
+  L1:
+    ifFalse i < 3 goto L2
+    j = 0
+  L3:
+    ifFalse j < 3 goto L4
+    t9 = i * j
+    count = count + t9
+    j = j + 1
+    goto L3
+  L4:
+    i = i + 1
+    goto L1
+  L2:
+
+==============================================================================
+ OPTIMISATIONS APPLIED
+==============================================================================
+* Constant propagation + Constant folding  t1 = b * 2   ==>   t1 = 6
+* Constant propagation + Constant folding  t2 = a + t1   ==>   t2 = 13
+* Constant propagation + Constant folding  t3 = a - b   ==>   t3 = 4
+* Constant propagation + Constant folding  t4 = t3 % 3   ==>   t4 = 1
+* Constant propagation + Constant folding  t5 = t2 - t4   ==>   t5 = 12
+* Constant propagation                     r = t5   ==>   r = 12
+* Constant propagation + Constant folding  t6 = r + 1   ==>   t6 = 13
+* Constant propagation + Constant folding  t7 = -t6   ==>   t7 = -13
+* Constant propagation + Constant folding  t8 = t7 * 2   ==>   t8 = -26
+* Constant propagation                     r = t8   ==>   r = -26
+* Dead-code elimination (unused temp)      t1 = 6   ==>   (removed)
+* Dead-code elimination (unused temp)      t2 = 13   ==>   (removed)
+* Dead-code elimination (unused temp)      t3 = 4   ==>   (removed)
+* Dead-code elimination (unused temp)      t4 = 1   ==>   (removed)
+* Dead-code elimination (unused temp)      t5 = 12   ==>   (removed)
+* Dead-code elimination (unused temp)      t6 = 13   ==>   (removed)
+* Dead-code elimination (unused temp)      t7 = -13   ==>   (removed)
+* Dead-code elimination (unused temp)      t8 = -26   ==>   (removed)
+* Copy elimination                         t10 = count + t9   ;   count = t10   ==>   count = count + t9
+* Copy elimination                         t11 = j + 1   ;   j = t11   ==>   j = j + 1
+* Copy elimination                         t12 = i + 1   ;   i = t12   ==>   i = i + 1
+
+==============================================================================
+ OPTIMISATION CORRECTNESS CHECK (3AC interpreter)
+==============================================================================
+final values before optimisation: {'a': 7, 'b': 3, 'r': -26, 'i': 3, 'j': 3, 'count': 9}
+final values after  optimisation: {'a': 7, 'b': 3, 'r': -26, 'i': 3, 'j': 3, 'count': 9}
+Result: IDENTICAL - optimisation preserved the program's meaning.
+
+RESULT: program accepted by all phases.

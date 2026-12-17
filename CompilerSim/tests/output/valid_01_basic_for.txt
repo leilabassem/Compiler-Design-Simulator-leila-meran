@@ -1,0 +1,263 @@
+
+==============================================================================
+ SOURCE PROGRAM  (valid_01_basic_for.c)
+==============================================================================
+  1 | // EXPECT: ok
+  2 | // PURPOSE: baseline program - declarations, arithmetic, assignment and a for loop
+  3 | int i, sum = 0;
+  4 | for (i = 1; i <= 10; i = i + 1) {
+  5 |     sum = sum + i;
+  6 | }
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+------------+--------+------+-----+
+| #  | Token type | Lexeme | Line | Col |
++----+------------+--------+------+-----+
+| 1  | KEYWORD    | int    | 3    | 1   |
+| 2  | IDENTIFIER | i      | 3    | 5   |
+| 3  | DELIMITER  | ,      | 3    | 6   |
+| 4  | IDENTIFIER | sum    | 3    | 8   |
+| 5  | ASSIGN_OP  | =      | 3    | 12  |
+| 6  | INT_CONST  | 0      | 3    | 14  |
+| 7  | DELIMITER  | ;      | 3    | 15  |
+| 8  | KEYWORD    | for    | 4    | 1   |
+| 9  | DELIMITER  | (      | 4    | 5   |
+| 10 | IDENTIFIER | i      | 4    | 6   |
+| 11 | ASSIGN_OP  | =      | 4    | 8   |
+| 12 | INT_CONST  | 1      | 4    | 10  |
+| 13 | DELIMITER  | ;      | 4    | 11  |
+| 14 | IDENTIFIER | i      | 4    | 13  |
+| 15 | REL_OP     | <=     | 4    | 15  |
+| 16 | INT_CONST  | 10     | 4    | 18  |
+| 17 | DELIMITER  | ;      | 4    | 20  |
+| 18 | IDENTIFIER | i      | 4    | 22  |
+| 19 | ASSIGN_OP  | =      | 4    | 24  |
+| 20 | IDENTIFIER | i      | 4    | 26  |
+| 21 | ARITH_OP   | +      | 4    | 28  |
+| 22 | INT_CONST  | 1      | 4    | 30  |
+| 23 | DELIMITER  | )      | 4    | 31  |
+| 24 | DELIMITER  | {      | 4    | 33  |
+| 25 | IDENTIFIER | sum    | 5    | 5   |
+| 26 | ASSIGN_OP  | =      | 5    | 9   |
+| 27 | IDENTIFIER | sum    | 5    | 11  |
+| 28 | ARITH_OP   | +      | 5    | 15  |
+| 29 | IDENTIFIER | i      | 5    | 17  |
+| 30 | DELIMITER  | ;      | 5    | 18  |
+| 31 | DELIMITER  | }      | 6    | 1   |
+| 32 | EOF        | <EOF>  | 7    | 1   |
++----+------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+-------+
+| Name | 1st line | 1st col | Uses | Lines |
++------+----------+---------+------+-------+
+| i    | 3        | 5       | 6    | 3,4,5 |
+| sum  | 3        | 8       | 3    | 3,5   |
++------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → ε                          
+       => int i <DeclTail> ; <StmtList>
+  9. DeclTail → , Declarator DeclTail      
+       => int i , <Declarator> <DeclTail> ; <StmtList>
+ 10. Declarator → id DeclInit              
+       => int i , id <DeclInit> <DeclTail> ; <StmtList>
+ 11. DeclInit → = Expr                     
+       => int i , sum = <Expr> <DeclTail> ; <StmtList>
+ 12. Expr → Term ExprP                     
+       => int i , sum = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 13. Term → Factor TermP                   
+       => int i , sum = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 14. Factor → intconst                     
+       => int i , sum = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 15. TermP → ε                             
+       => int i , sum = 0 <ExprP> <DeclTail> ; <StmtList>
+ 16. ExprP → ε                             
+       => int i , sum = 0 <DeclTail> ; <StmtList>
+ 17. DeclTail → ε                          
+       => int i , sum = 0 ; <StmtList>
+ 18. StmtList → Stmt StmtList              
+       => int i , sum = 0 ; <Stmt> <StmtList>
+ 19. Stmt → ForStmt                        
+       => int i , sum = 0 ; <ForStmt> <StmtList>
+ 20. ForStmt → for ( ForInit ; Cond ; Assign ) Stmt
+       => int i , sum = 0 ; for ( <ForInit> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 21. ForInit → Assign                      
+       => int i , sum = 0 ; for ( <Assign> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 22. Assign → id = Expr                    
+       => int i , sum = 0 ; for ( id = <Expr> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 23. Expr → Term ExprP                     
+       => int i , sum = 0 ; for ( i = <Term> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 24. Term → Factor TermP                   
+       => int i , sum = 0 ; for ( i = <Factor> <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 25. Factor → intconst                     
+       => int i , sum = 0 ; for ( i = intconst <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 26. TermP → ε                             
+       => int i , sum = 0 ; for ( i = 1 <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 27. ExprP → ε                             
+       => int i , sum = 0 ; for ( i = 1 ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 28. Cond → Expr RelOp Expr                
+       => int i , sum = 0 ; for ( i = 1 ; <Expr> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 29. Expr → Term ExprP                     
+       => int i , sum = 0 ; for ( i = 1 ; <Term> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 30. Term → Factor TermP                   
+       => int i , sum = 0 ; for ( i = 1 ; <Factor> <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 31. Factor → id                           
+       => int i , sum = 0 ; for ( i = 1 ; id <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 32. TermP → ε                             
+       => int i , sum = 0 ; for ( i = 1 ; i <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 33. ExprP → ε                             
+       => int i , sum = 0 ; for ( i = 1 ; i <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 34. RelOp → <=                            
+       => int i , sum = 0 ; for ( i = 1 ; i <= <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 35. Expr → Term ExprP                     
+       => int i , sum = 0 ; for ( i = 1 ; i <= <Term> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 36. Term → Factor TermP                   
+       => int i , sum = 0 ; for ( i = 1 ; i <= <Factor> <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 37. Factor → intconst                     
+       => int i , sum = 0 ; for ( i = 1 ; i <= intconst <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 38. TermP → ε                             
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 39. ExprP → ε                             
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; <Assign> ) <Stmt> <StmtList>
+ 40. Assign → id = Expr                    
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; id = <Expr> ) <Stmt> <StmtList>
+ 41. Expr → Term ExprP                     
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = <Term> <ExprP> ) <Stmt> <StmtList>
+ 42. Term → Factor TermP                   
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+ 43. Factor → id                           
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = id <TermP> <ExprP> ) <Stmt> <StmtList>
+ 44. TermP → ε                             
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i <ExprP> ) <Stmt> <StmtList>
+ 45. ExprP → + Term ExprP                  
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + <Term> <ExprP> ) <Stmt> <StmtList>
+ 46. Term → Factor TermP                   
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+ 47. Factor → intconst                     
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + intconst <TermP> <ExprP> ) <Stmt> <StmtList>
+ 48. TermP → ε                             
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 <ExprP> ) <Stmt> <StmtList>
+ 49. ExprP → ε                             
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) <Stmt> <StmtList>
+ 50. Stmt → Block                          
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) <Block> <StmtList>
+ 51. Block → { StmtList }                  
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { <StmtList> } <StmtList>
+ 52. StmtList → Stmt StmtList              
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { <Stmt> <StmtList> } <StmtList>
+ 53. Stmt → Assign ;                       
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { <Assign> ; <StmtList> } <StmtList>
+ 54. Assign → id = Expr                    
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { id = <Expr> ; <StmtList> } <StmtList>
+ 55. Expr → Term ExprP                     
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { sum = <Term> <ExprP> ; <StmtList> } <StmtList>
+ 56. Term → Factor TermP                   
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { sum = <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 57. Factor → id                           
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { sum = id <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 58. TermP → ε                             
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { sum = sum <ExprP> ; <StmtList> } <StmtList>
+ 59. ExprP → + Term ExprP                  
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { sum = sum + <Term> <ExprP> ; <StmtList> } <StmtList>
+ 60. Term → Factor TermP                   
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { sum = sum + <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 61. Factor → id                           
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { sum = sum + id <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 62. TermP → ε                             
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { sum = sum + i <ExprP> ; <StmtList> } <StmtList>
+ 63. ExprP → ε                             
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { sum = sum + i ; <StmtList> } <StmtList>
+ 64. StmtList → ε                          
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { sum = sum + i ; } <StmtList>
+ 65. StmtList → ε                          
+       => int i , sum = 0 ; for ( i = 1 ; i <= 10 ; i = i + 1 ) { sum = sum + i ; }
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+Syntax OK - the token stream is a valid sentence of the grammar.
+
+==============================================================================
+ SEMANTIC DIAGNOSTICS
+==============================================================================
+No semantic errors or warnings.
+0 error(s), 0 warning(s).
+
+==============================================================================
+ SYMBOL TABLE (after semantic analysis)
+==============================================================================
++------+------+--------+-------+-----------+-------------+
+| Name | Type | Scope  | Level | Decl line | Initialised |
++------+------+--------+-------+-----------+-------------+
+| i    | int  | global | 0     | 3         | yes         |
+| sum  | int  | global | 0     | 3         | yes         |
++------+------+--------+-------+-----------+-------------+
+
+==============================================================================
+ PHASE 4 (BONUS) - THREE-ADDRESS CODE
+==============================================================================
+    sum = 0
+    i = 1
+  L1:
+    ifFalse i <= 10 goto L2
+    t1 = sum + i
+    sum = t1
+    t2 = i + 1
+    i = t2
+    goto L1
+  L2:
+
+==============================================================================
+ PHASE 5 (BONUS) - OPTIMISED THREE-ADDRESS CODE
+==============================================================================
+    sum = 0
+    i = 1
+  L1:
+    ifFalse i <= 10 goto L2
+    sum = sum + i
+    i = i + 1
+    goto L1
+  L2:
+
+==============================================================================
+ OPTIMISATIONS APPLIED
+==============================================================================
+* Copy elimination                         t1 = sum + i   ;   sum = t1   ==>   sum = sum + i
+* Copy elimination                         t2 = i + 1   ;   i = t2   ==>   i = i + 1
+
+==============================================================================
+ OPTIMISATION CORRECTNESS CHECK (3AC interpreter)
+==============================================================================
+final values before optimisation: {'i': 11, 'sum': 55}
+final values after  optimisation: {'i': 11, 'sum': 55}
+Result: IDENTICAL - optimisation preserved the program's meaning.
+
+RESULT: program accepted by all phases.

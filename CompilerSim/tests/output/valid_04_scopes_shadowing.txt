@@ -1,0 +1,235 @@
+
+==============================================================================
+ SOURCE PROGRAM  (valid_04_scopes_shadowing.c)
+==============================================================================
+  1 | // EXPECT: ok
+  2 | // PURPOSE: block scopes - the same name may be redeclared in an inner block (shadowing)
+  3 | int x = 1;
+  4 | {
+  5 |     int x = 5;
+  6 |     x = x + 1;
+  7 | }
+  8 | x = x + 10;
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+------------+--------+------+-----+
+| #  | Token type | Lexeme | Line | Col |
++----+------------+--------+------+-----+
+| 1  | KEYWORD    | int    | 3    | 1   |
+| 2  | IDENTIFIER | x      | 3    | 5   |
+| 3  | ASSIGN_OP  | =      | 3    | 7   |
+| 4  | INT_CONST  | 1      | 3    | 9   |
+| 5  | DELIMITER  | ;      | 3    | 10  |
+| 6  | DELIMITER  | {      | 4    | 1   |
+| 7  | KEYWORD    | int    | 5    | 5   |
+| 8  | IDENTIFIER | x      | 5    | 9   |
+| 9  | ASSIGN_OP  | =      | 5    | 11  |
+| 10 | INT_CONST  | 5      | 5    | 13  |
+| 11 | DELIMITER  | ;      | 5    | 14  |
+| 12 | IDENTIFIER | x      | 6    | 5   |
+| 13 | ASSIGN_OP  | =      | 6    | 7   |
+| 14 | IDENTIFIER | x      | 6    | 9   |
+| 15 | ARITH_OP   | +      | 6    | 11  |
+| 16 | INT_CONST  | 1      | 6    | 13  |
+| 17 | DELIMITER  | ;      | 6    | 14  |
+| 18 | DELIMITER  | }      | 7    | 1   |
+| 19 | IDENTIFIER | x      | 8    | 1   |
+| 20 | ASSIGN_OP  | =      | 8    | 3   |
+| 21 | IDENTIFIER | x      | 8    | 5   |
+| 22 | ARITH_OP   | +      | 8    | 7   |
+| 23 | INT_CONST  | 10     | 8    | 9   |
+| 24 | DELIMITER  | ;      | 8    | 11  |
+| 25 | EOF        | <EOF>  | 9    | 1   |
++----+------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+---------+
+| Name | 1st line | 1st col | Uses | Lines   |
++------+----------+---------+------+---------+
+| x    | 3        | 5       | 6    | 3,5,6,8 |
++------+----------+---------+------+---------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → = Expr                     
+       => int x = <Expr> <DeclTail> ; <StmtList>
+  9. Expr → Term ExprP                     
+       => int x = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 10. Term → Factor TermP                   
+       => int x = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 11. Factor → intconst                     
+       => int x = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 12. TermP → ε                             
+       => int x = 1 <ExprP> <DeclTail> ; <StmtList>
+ 13. ExprP → ε                             
+       => int x = 1 <DeclTail> ; <StmtList>
+ 14. DeclTail → ε                          
+       => int x = 1 ; <StmtList>
+ 15. StmtList → Stmt StmtList              
+       => int x = 1 ; <Stmt> <StmtList>
+ 16. Stmt → Block                          
+       => int x = 1 ; <Block> <StmtList>
+ 17. Block → { StmtList }                  
+       => int x = 1 ; { <StmtList> } <StmtList>
+ 18. StmtList → Stmt StmtList              
+       => int x = 1 ; { <Stmt> <StmtList> } <StmtList>
+ 19. Stmt → Decl                           
+       => int x = 1 ; { <Decl> <StmtList> } <StmtList>
+ 20. Decl → Type DeclList ;                
+       => int x = 1 ; { <Type> <DeclList> ; <StmtList> } <StmtList>
+ 21. Type → int                            
+       => int x = 1 ; { int <DeclList> ; <StmtList> } <StmtList>
+ 22. DeclList → Declarator DeclTail        
+       => int x = 1 ; { int <Declarator> <DeclTail> ; <StmtList> } <StmtList>
+ 23. Declarator → id DeclInit              
+       => int x = 1 ; { int id <DeclInit> <DeclTail> ; <StmtList> } <StmtList>
+ 24. DeclInit → = Expr                     
+       => int x = 1 ; { int x = <Expr> <DeclTail> ; <StmtList> } <StmtList>
+ 25. Expr → Term ExprP                     
+       => int x = 1 ; { int x = <Term> <ExprP> <DeclTail> ; <StmtList> } <StmtList>
+ 26. Term → Factor TermP                   
+       => int x = 1 ; { int x = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList> } <StmtList>
+ 27. Factor → intconst                     
+       => int x = 1 ; { int x = intconst <TermP> <ExprP> <DeclTail> ; <StmtList> } <StmtList>
+ 28. TermP → ε                             
+       => int x = 1 ; { int x = 5 <ExprP> <DeclTail> ; <StmtList> } <StmtList>
+ 29. ExprP → ε                             
+       => int x = 1 ; { int x = 5 <DeclTail> ; <StmtList> } <StmtList>
+ 30. DeclTail → ε                          
+       => int x = 1 ; { int x = 5 ; <StmtList> } <StmtList>
+ 31. StmtList → Stmt StmtList              
+       => int x = 1 ; { int x = 5 ; <Stmt> <StmtList> } <StmtList>
+ 32. Stmt → Assign ;                       
+       => int x = 1 ; { int x = 5 ; <Assign> ; <StmtList> } <StmtList>
+ 33. Assign → id = Expr                    
+       => int x = 1 ; { int x = 5 ; id = <Expr> ; <StmtList> } <StmtList>
+ 34. Expr → Term ExprP                     
+       => int x = 1 ; { int x = 5 ; x = <Term> <ExprP> ; <StmtList> } <StmtList>
+ 35. Term → Factor TermP                   
+       => int x = 1 ; { int x = 5 ; x = <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 36. Factor → id                           
+       => int x = 1 ; { int x = 5 ; x = id <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 37. TermP → ε                             
+       => int x = 1 ; { int x = 5 ; x = x <ExprP> ; <StmtList> } <StmtList>
+ 38. ExprP → + Term ExprP                  
+       => int x = 1 ; { int x = 5 ; x = x + <Term> <ExprP> ; <StmtList> } <StmtList>
+ 39. Term → Factor TermP                   
+       => int x = 1 ; { int x = 5 ; x = x + <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 40. Factor → intconst                     
+       => int x = 1 ; { int x = 5 ; x = x + intconst <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 41. TermP → ε                             
+       => int x = 1 ; { int x = 5 ; x = x + 1 <ExprP> ; <StmtList> } <StmtList>
+ 42. ExprP → ε                             
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; <StmtList> } <StmtList>
+ 43. StmtList → ε                          
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } <StmtList>
+ 44. StmtList → Stmt StmtList              
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } <Stmt> <StmtList>
+ 45. Stmt → Assign ;                       
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } <Assign> ; <StmtList>
+ 46. Assign → id = Expr                    
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } id = <Expr> ; <StmtList>
+ 47. Expr → Term ExprP                     
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } x = <Term> <ExprP> ; <StmtList>
+ 48. Term → Factor TermP                   
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } x = <Factor> <TermP> <ExprP> ; <StmtList>
+ 49. Factor → id                           
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } x = id <TermP> <ExprP> ; <StmtList>
+ 50. TermP → ε                             
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } x = x <ExprP> ; <StmtList>
+ 51. ExprP → + Term ExprP                  
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } x = x + <Term> <ExprP> ; <StmtList>
+ 52. Term → Factor TermP                   
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } x = x + <Factor> <TermP> <ExprP> ; <StmtList>
+ 53. Factor → intconst                     
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } x = x + intconst <TermP> <ExprP> ; <StmtList>
+ 54. TermP → ε                             
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } x = x + 10 <ExprP> ; <StmtList>
+ 55. ExprP → ε                             
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } x = x + 10 ; <StmtList>
+ 56. StmtList → ε                          
+       => int x = 1 ; { int x = 5 ; x = x + 1 ; } x = x + 10 ;
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+Syntax OK - the token stream is a valid sentence of the grammar.
+
+==============================================================================
+ SEMANTIC DIAGNOSTICS
+==============================================================================
+No semantic errors or warnings.
+0 error(s), 0 warning(s).
+
+==============================================================================
+ SYMBOL TABLE (after semantic analysis)
+==============================================================================
++------+------+--------+-------+-----------+-------------+
+| Name | Type | Scope  | Level | Decl line | Initialised |
++------+------+--------+-------+-----------+-------------+
+| x    | int  | global | 0     | 3         | yes         |
+| x    | int  | block1 | 1     | 5         | yes         |
++------+------+--------+-------+-----------+-------------+
+
+==============================================================================
+ PHASE 4 (BONUS) - THREE-ADDRESS CODE
+==============================================================================
+    x = 1
+    x_1 = 5
+    t1 = x_1 + 1
+    x_1 = t1
+    t2 = x + 10
+    x = t2
+
+==============================================================================
+ PHASE 5 (BONUS) - OPTIMISED THREE-ADDRESS CODE
+==============================================================================
+    x = 1
+    x_1 = 5
+    x_1 = 6
+    x = 11
+
+==============================================================================
+ OPTIMISATIONS APPLIED
+==============================================================================
+* Constant propagation + Constant folding  t1 = x_1 + 1   ==>   t1 = 6
+* Constant propagation                     x_1 = t1   ==>   x_1 = 6
+* Constant propagation + Constant folding  t2 = x + 10   ==>   t2 = 11
+* Constant propagation                     x = t2   ==>   x = 11
+* Dead-code elimination (unused temp)      t1 = 6   ==>   (removed)
+* Dead-code elimination (unused temp)      t2 = 11   ==>   (removed)
+
+==============================================================================
+ OPTIMISATION CORRECTNESS CHECK (3AC interpreter)
+==============================================================================
+final values before optimisation: {'x': 11, 'x_1': 6}
+final values after  optimisation: {'x': 11, 'x_1': 6}
+Result: IDENTICAL - optimisation preserved the program's meaning.
+
+RESULT: program accepted by all phases.

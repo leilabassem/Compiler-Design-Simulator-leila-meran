@@ -1,0 +1,149 @@
+
+==============================================================================
+ SOURCE PROGRAM  (syntax_02_unmatched_paren.c)
+==============================================================================
+  1 | // EXPECT: syntax_error
+  2 | // PURPOSE: unmatched '(' in an arithmetic expression
+  3 | int a = 1, b = 2, c;
+  4 | c = (a + b * 2;
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+------------+--------+------+-----+
+| #  | Token type | Lexeme | Line | Col |
++----+------------+--------+------+-----+
+| 1  | KEYWORD    | int    | 3    | 1   |
+| 2  | IDENTIFIER | a      | 3    | 5   |
+| 3  | ASSIGN_OP  | =      | 3    | 7   |
+| 4  | INT_CONST  | 1      | 3    | 9   |
+| 5  | DELIMITER  | ,      | 3    | 10  |
+| 6  | IDENTIFIER | b      | 3    | 12  |
+| 7  | ASSIGN_OP  | =      | 3    | 14  |
+| 8  | INT_CONST  | 2      | 3    | 16  |
+| 9  | DELIMITER  | ,      | 3    | 17  |
+| 10 | IDENTIFIER | c      | 3    | 19  |
+| 11 | DELIMITER  | ;      | 3    | 20  |
+| 12 | IDENTIFIER | c      | 4    | 1   |
+| 13 | ASSIGN_OP  | =      | 4    | 3   |
+| 14 | DELIMITER  | (      | 4    | 5   |
+| 15 | IDENTIFIER | a      | 4    | 6   |
+| 16 | ARITH_OP   | +      | 4    | 8   |
+| 17 | IDENTIFIER | b      | 4    | 10  |
+| 18 | ARITH_OP   | *      | 4    | 12  |
+| 19 | INT_CONST  | 2      | 4    | 14  |
+| 20 | DELIMITER  | ;      | 4    | 15  |
+| 21 | EOF        | <EOF>  | 5    | 1   |
++----+------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+-------+
+| Name | 1st line | 1st col | Uses | Lines |
++------+----------+---------+------+-------+
+| a    | 3        | 5       | 2    | 3,4   |
+| b    | 3        | 12      | 2    | 3,4   |
+| c    | 3        | 19      | 2    | 3,4   |
++------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → = Expr                     
+       => int a = <Expr> <DeclTail> ; <StmtList>
+  9. Expr → Term ExprP                     
+       => int a = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 10. Term → Factor TermP                   
+       => int a = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 11. Factor → intconst                     
+       => int a = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 12. TermP → ε                             
+       => int a = 1 <ExprP> <DeclTail> ; <StmtList>
+ 13. ExprP → ε                             
+       => int a = 1 <DeclTail> ; <StmtList>
+ 14. DeclTail → , Declarator DeclTail      
+       => int a = 1 , <Declarator> <DeclTail> ; <StmtList>
+ 15. Declarator → id DeclInit              
+       => int a = 1 , id <DeclInit> <DeclTail> ; <StmtList>
+ 16. DeclInit → = Expr                     
+       => int a = 1 , b = <Expr> <DeclTail> ; <StmtList>
+ 17. Expr → Term ExprP                     
+       => int a = 1 , b = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 18. Term → Factor TermP                   
+       => int a = 1 , b = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 19. Factor → intconst                     
+       => int a = 1 , b = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 20. TermP → ε                             
+       => int a = 1 , b = 2 <ExprP> <DeclTail> ; <StmtList>
+ 21. ExprP → ε                             
+       => int a = 1 , b = 2 <DeclTail> ; <StmtList>
+ 22. DeclTail → , Declarator DeclTail      
+       => int a = 1 , b = 2 , <Declarator> <DeclTail> ; <StmtList>
+ 23. Declarator → id DeclInit              
+       => int a = 1 , b = 2 , id <DeclInit> <DeclTail> ; <StmtList>
+ 24. DeclInit → ε                          
+       => int a = 1 , b = 2 , c <DeclTail> ; <StmtList>
+ 25. DeclTail → ε                          
+       => int a = 1 , b = 2 , c ; <StmtList>
+ 26. StmtList → Stmt StmtList              
+       => int a = 1 , b = 2 , c ; <Stmt> <StmtList>
+ 27. Stmt → Assign ;                       
+       => int a = 1 , b = 2 , c ; <Assign> ; <StmtList>
+ 28. Assign → id = Expr                    
+       => int a = 1 , b = 2 , c ; id = <Expr> ; <StmtList>
+ 29. Expr → Term ExprP                     
+       => int a = 1 , b = 2 , c ; c = <Term> <ExprP> ; <StmtList>
+ 30. Term → Factor TermP                   
+       => int a = 1 , b = 2 , c ; c = <Factor> <TermP> <ExprP> ; <StmtList>
+ 31. Factor → ( Expr )                     
+       => int a = 1 , b = 2 , c ; c = ( <Expr> ) <TermP> <ExprP> ; <StmtList>
+ 32. Expr → Term ExprP                     
+       => int a = 1 , b = 2 , c ; c = ( <Term> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 33. Term → Factor TermP                   
+       => int a = 1 , b = 2 , c ; c = ( <Factor> <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 34. Factor → id                           
+       => int a = 1 , b = 2 , c ; c = ( id <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 35. TermP → ε                             
+       => int a = 1 , b = 2 , c ; c = ( a <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 36. ExprP → + Term ExprP                  
+       => int a = 1 , b = 2 , c ; c = ( a + <Term> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 37. Term → Factor TermP                   
+       => int a = 1 , b = 2 , c ; c = ( a + <Factor> <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 38. Factor → id                           
+       => int a = 1 , b = 2 , c ; c = ( a + id <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 39. TermP → * Factor TermP                
+       => int a = 1 , b = 2 , c ; c = ( a + b * <Factor> <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 40. Factor → intconst                     
+       => int a = 1 , b = 2 , c ; c = ( a + b * intconst <TermP> <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 41. TermP → ε                             
+       => int a = 1 , b = 2 , c ; c = ( a + b * 2 <ExprP> ) <TermP> <ExprP> ; <StmtList>
+ 42. ExprP → ε                             
+       => int a = 1 , b = 2 , c ; c = ( a + b * 2 ) <TermP> <ExprP> ; <StmtList>
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+[Syntax Error] line 4, col 15: expected ')' but found ';' (after '2' on line 4)
+Parsing stopped at the first syntax error (semantic analysis skipped).

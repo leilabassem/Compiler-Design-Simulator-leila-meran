@@ -1,0 +1,290 @@
+
+==============================================================================
+ SOURCE PROGRAM  (semantic_06_warnings_only.c)
+==============================================================================
+  1 | // EXPECT: ok
+  2 | // PURPOSE: warnings are not errors - uninitialised read and float equality comparison
+  3 | int u, v = 2;
+  4 | float f = 0.1;
+  5 | v = u + v;
+  6 | for (f = 0.0; f != 1.0; f = f + 0.5) {
+  7 |     v = v + 1;
+  8 | }
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+-------------+--------+------+-----+
+| #  | Token type  | Lexeme | Line | Col |
++----+-------------+--------+------+-----+
+| 1  | KEYWORD     | int    | 3    | 1   |
+| 2  | IDENTIFIER  | u      | 3    | 5   |
+| 3  | DELIMITER   | ,      | 3    | 6   |
+| 4  | IDENTIFIER  | v      | 3    | 8   |
+| 5  | ASSIGN_OP   | =      | 3    | 10  |
+| 6  | INT_CONST   | 2      | 3    | 12  |
+| 7  | DELIMITER   | ;      | 3    | 13  |
+| 8  | KEYWORD     | float  | 4    | 1   |
+| 9  | IDENTIFIER  | f      | 4    | 7   |
+| 10 | ASSIGN_OP   | =      | 4    | 9   |
+| 11 | FLOAT_CONST | 0.1    | 4    | 11  |
+| 12 | DELIMITER   | ;      | 4    | 14  |
+| 13 | IDENTIFIER  | v      | 5    | 1   |
+| 14 | ASSIGN_OP   | =      | 5    | 3   |
+| 15 | IDENTIFIER  | u      | 5    | 5   |
+| 16 | ARITH_OP    | +      | 5    | 7   |
+| 17 | IDENTIFIER  | v      | 5    | 9   |
+| 18 | DELIMITER   | ;      | 5    | 10  |
+| 19 | KEYWORD     | for    | 6    | 1   |
+| 20 | DELIMITER   | (      | 6    | 5   |
+| 21 | IDENTIFIER  | f      | 6    | 6   |
+| 22 | ASSIGN_OP   | =      | 6    | 8   |
+| 23 | FLOAT_CONST | 0.0    | 6    | 10  |
+| 24 | DELIMITER   | ;      | 6    | 13  |
+| 25 | IDENTIFIER  | f      | 6    | 15  |
+| 26 | REL_OP      | !=     | 6    | 17  |
+| 27 | FLOAT_CONST | 1.0    | 6    | 20  |
+| 28 | DELIMITER   | ;      | 6    | 23  |
+| 29 | IDENTIFIER  | f      | 6    | 25  |
+| 30 | ASSIGN_OP   | =      | 6    | 27  |
+| 31 | IDENTIFIER  | f      | 6    | 29  |
+| 32 | ARITH_OP    | +      | 6    | 31  |
+| 33 | FLOAT_CONST | 0.5    | 6    | 33  |
+| 34 | DELIMITER   | )      | 6    | 36  |
+| 35 | DELIMITER   | {      | 6    | 38  |
+| 36 | IDENTIFIER  | v      | 7    | 5   |
+| 37 | ASSIGN_OP   | =      | 7    | 7   |
+| 38 | IDENTIFIER  | v      | 7    | 9   |
+| 39 | ARITH_OP    | +      | 7    | 11  |
+| 40 | INT_CONST   | 1      | 7    | 13  |
+| 41 | DELIMITER   | ;      | 7    | 14  |
+| 42 | DELIMITER   | }      | 8    | 1   |
+| 43 | EOF         | <EOF>  | 9    | 1   |
++----+-------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+-------+
+| Name | 1st line | 1st col | Uses | Lines |
++------+----------+---------+------+-------+
+| u    | 3        | 5       | 2    | 3,5   |
+| v    | 3        | 8       | 5    | 3,5,7 |
+| f    | 4        | 7       | 5    | 4,6   |
++------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → ε                          
+       => int u <DeclTail> ; <StmtList>
+  9. DeclTail → , Declarator DeclTail      
+       => int u , <Declarator> <DeclTail> ; <StmtList>
+ 10. Declarator → id DeclInit              
+       => int u , id <DeclInit> <DeclTail> ; <StmtList>
+ 11. DeclInit → = Expr                     
+       => int u , v = <Expr> <DeclTail> ; <StmtList>
+ 12. Expr → Term ExprP                     
+       => int u , v = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 13. Term → Factor TermP                   
+       => int u , v = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 14. Factor → intconst                     
+       => int u , v = intconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 15. TermP → ε                             
+       => int u , v = 2 <ExprP> <DeclTail> ; <StmtList>
+ 16. ExprP → ε                             
+       => int u , v = 2 <DeclTail> ; <StmtList>
+ 17. DeclTail → ε                          
+       => int u , v = 2 ; <StmtList>
+ 18. StmtList → Stmt StmtList              
+       => int u , v = 2 ; <Stmt> <StmtList>
+ 19. Stmt → Decl                           
+       => int u , v = 2 ; <Decl> <StmtList>
+ 20. Decl → Type DeclList ;                
+       => int u , v = 2 ; <Type> <DeclList> ; <StmtList>
+ 21. Type → float                          
+       => int u , v = 2 ; float <DeclList> ; <StmtList>
+ 22. DeclList → Declarator DeclTail        
+       => int u , v = 2 ; float <Declarator> <DeclTail> ; <StmtList>
+ 23. Declarator → id DeclInit              
+       => int u , v = 2 ; float id <DeclInit> <DeclTail> ; <StmtList>
+ 24. DeclInit → = Expr                     
+       => int u , v = 2 ; float f = <Expr> <DeclTail> ; <StmtList>
+ 25. Expr → Term ExprP                     
+       => int u , v = 2 ; float f = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 26. Term → Factor TermP                   
+       => int u , v = 2 ; float f = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 27. Factor → floatconst                   
+       => int u , v = 2 ; float f = floatconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 28. TermP → ε                             
+       => int u , v = 2 ; float f = 0.1 <ExprP> <DeclTail> ; <StmtList>
+ 29. ExprP → ε                             
+       => int u , v = 2 ; float f = 0.1 <DeclTail> ; <StmtList>
+ 30. DeclTail → ε                          
+       => int u , v = 2 ; float f = 0.1 ; <StmtList>
+ 31. StmtList → Stmt StmtList              
+       => int u , v = 2 ; float f = 0.1 ; <Stmt> <StmtList>
+ 32. Stmt → Assign ;                       
+       => int u , v = 2 ; float f = 0.1 ; <Assign> ; <StmtList>
+ 33. Assign → id = Expr                    
+       => int u , v = 2 ; float f = 0.1 ; id = <Expr> ; <StmtList>
+ 34. Expr → Term ExprP                     
+       => int u , v = 2 ; float f = 0.1 ; v = <Term> <ExprP> ; <StmtList>
+ 35. Term → Factor TermP                   
+       => int u , v = 2 ; float f = 0.1 ; v = <Factor> <TermP> <ExprP> ; <StmtList>
+ 36. Factor → id                           
+       => int u , v = 2 ; float f = 0.1 ; v = id <TermP> <ExprP> ; <StmtList>
+ 37. TermP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u <ExprP> ; <StmtList>
+ 38. ExprP → + Term ExprP                  
+       => int u , v = 2 ; float f = 0.1 ; v = u + <Term> <ExprP> ; <StmtList>
+ 39. Term → Factor TermP                   
+       => int u , v = 2 ; float f = 0.1 ; v = u + <Factor> <TermP> <ExprP> ; <StmtList>
+ 40. Factor → id                           
+       => int u , v = 2 ; float f = 0.1 ; v = u + id <TermP> <ExprP> ; <StmtList>
+ 41. TermP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v <ExprP> ; <StmtList>
+ 42. ExprP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; <StmtList>
+ 43. StmtList → Stmt StmtList              
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; <Stmt> <StmtList>
+ 44. Stmt → ForStmt                        
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; <ForStmt> <StmtList>
+ 45. ForStmt → for ( ForInit ; Cond ; Assign ) Stmt
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( <ForInit> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 46. ForInit → Assign                      
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( <Assign> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 47. Assign → id = Expr                    
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( id = <Expr> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 48. Expr → Term ExprP                     
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = <Term> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 49. Term → Factor TermP                   
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = <Factor> <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 50. Factor → floatconst                   
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = floatconst <TermP> <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 51. TermP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 <ExprP> ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 52. ExprP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; <Cond> ; <Assign> ) <Stmt> <StmtList>
+ 53. Cond → Expr RelOp Expr                
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; <Expr> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 54. Expr → Term ExprP                     
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; <Term> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 55. Term → Factor TermP                   
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; <Factor> <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 56. Factor → id                           
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; id <TermP> <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 57. TermP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f <ExprP> <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 58. ExprP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f <RelOp> <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 59. RelOp → !=                            
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != <Expr> ; <Assign> ) <Stmt> <StmtList>
+ 60. Expr → Term ExprP                     
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != <Term> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 61. Term → Factor TermP                   
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != <Factor> <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 62. Factor → floatconst                   
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != floatconst <TermP> <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 63. TermP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 <ExprP> ; <Assign> ) <Stmt> <StmtList>
+ 64. ExprP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; <Assign> ) <Stmt> <StmtList>
+ 65. Assign → id = Expr                    
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; id = <Expr> ) <Stmt> <StmtList>
+ 66. Expr → Term ExprP                     
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = <Term> <ExprP> ) <Stmt> <StmtList>
+ 67. Term → Factor TermP                   
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+ 68. Factor → id                           
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = id <TermP> <ExprP> ) <Stmt> <StmtList>
+ 69. TermP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f <ExprP> ) <Stmt> <StmtList>
+ 70. ExprP → + Term ExprP                  
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + <Term> <ExprP> ) <Stmt> <StmtList>
+ 71. Term → Factor TermP                   
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + <Factor> <TermP> <ExprP> ) <Stmt> <StmtList>
+ 72. Factor → floatconst                   
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + floatconst <TermP> <ExprP> ) <Stmt> <StmtList>
+ 73. TermP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 <ExprP> ) <Stmt> <StmtList>
+ 74. ExprP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) <Stmt> <StmtList>
+ 75. Stmt → Block                          
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) <Block> <StmtList>
+ 76. Block → { StmtList }                  
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { <StmtList> } <StmtList>
+ 77. StmtList → Stmt StmtList              
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { <Stmt> <StmtList> } <StmtList>
+ 78. Stmt → Assign ;                       
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { <Assign> ; <StmtList> } <StmtList>
+ 79. Assign → id = Expr                    
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { id = <Expr> ; <StmtList> } <StmtList>
+ 80. Expr → Term ExprP                     
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { v = <Term> <ExprP> ; <StmtList> } <StmtList>
+ 81. Term → Factor TermP                   
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { v = <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 82. Factor → id                           
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { v = id <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 83. TermP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { v = v <ExprP> ; <StmtList> } <StmtList>
+ 84. ExprP → + Term ExprP                  
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { v = v + <Term> <ExprP> ; <StmtList> } <StmtList>
+ 85. Term → Factor TermP                   
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { v = v + <Factor> <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 86. Factor → intconst                     
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { v = v + intconst <TermP> <ExprP> ; <StmtList> } <StmtList>
+ 87. TermP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { v = v + 1 <ExprP> ; <StmtList> } <StmtList>
+ 88. ExprP → ε                             
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { v = v + 1 ; <StmtList> } <StmtList>
+ 89. StmtList → ε                          
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { v = v + 1 ; } <StmtList>
+ 90. StmtList → ε                          
+       => int u , v = 2 ; float f = 0.1 ; v = u + v ; for ( f = 0.0 ; f != 1.0 ; f = f + 0.5 ) { v = v + 1 ; }
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+Syntax OK - the token stream is a valid sentence of the grammar.
+
+==============================================================================
+ SEMANTIC DIAGNOSTICS
+==============================================================================
+[Semantic Warning] line 5, col 5: Uninitialized variable - 'u' is read before it is given a value
+[Semantic Warning] line 6, col 17: Float comparison - comparing floating-point values with '!=' may be unreliable
+0 error(s), 2 warning(s).
+
+==============================================================================
+ SYMBOL TABLE (after semantic analysis)
+==============================================================================
++------+-------+--------+-------+-----------+-------------+
+| Name | Type  | Scope  | Level | Decl line | Initialised |
++------+-------+--------+-------+-----------+-------------+
+| u    | int   | global | 0     | 3         | no          |
+| v    | int   | global | 0     | 3         | yes         |
+| f    | float | global | 0     | 4         | yes         |
++------+-------+--------+-------+-----------+-------------+
+
+RESULT: program accepted by all phases.

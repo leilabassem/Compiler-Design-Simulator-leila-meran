@@ -1,0 +1,175 @@
+
+==============================================================================
+ SOURCE PROGRAM  (semantic_03_type_mismatch.c)
+==============================================================================
+  1 | // EXPECT: semantic_error
+  2 | // PURPOSE: narrowing float -> int in an assignment and in an initialiser
+  3 | int n;
+  4 | float f = 2.5;
+  5 | n = f * 2;
+  6 | int m = 3.14;
+
+==============================================================================
+ PHASE 1 - LEXICAL ANALYSIS: TOKEN STREAM
+==============================================================================
++----+-------------+--------+------+-----+
+| #  | Token type  | Lexeme | Line | Col |
++----+-------------+--------+------+-----+
+| 1  | KEYWORD     | int    | 3    | 1   |
+| 2  | IDENTIFIER  | n      | 3    | 5   |
+| 3  | DELIMITER   | ;      | 3    | 6   |
+| 4  | KEYWORD     | float  | 4    | 1   |
+| 5  | IDENTIFIER  | f      | 4    | 7   |
+| 6  | ASSIGN_OP   | =      | 4    | 9   |
+| 7  | FLOAT_CONST | 2.5    | 4    | 11  |
+| 8  | DELIMITER   | ;      | 4    | 14  |
+| 9  | IDENTIFIER  | n      | 5    | 1   |
+| 10 | ASSIGN_OP   | =      | 5    | 3   |
+| 11 | IDENTIFIER  | f      | 5    | 5   |
+| 12 | ARITH_OP    | *      | 5    | 7   |
+| 13 | INT_CONST   | 2      | 5    | 9   |
+| 14 | DELIMITER   | ;      | 5    | 10  |
+| 15 | KEYWORD     | int    | 6    | 1   |
+| 16 | IDENTIFIER  | m      | 6    | 5   |
+| 17 | ASSIGN_OP   | =      | 6    | 7   |
+| 18 | FLOAT_CONST | 3.14   | 6    | 9   |
+| 19 | DELIMITER   | ;      | 6    | 13  |
+| 20 | EOF         | <EOF>  | 7    | 1   |
++----+-------------+--------+------+-----+
+
+==============================================================================
+ PHASE 1 - IDENTIFIER TABLE (built by the scanner)
+==============================================================================
++------+----------+---------+------+-------+
+| Name | 1st line | 1st col | Uses | Lines |
++------+----------+---------+------+-------+
+| n    | 3        | 5       | 2    | 3,5   |
+| f    | 4        | 7       | 2    | 4,5   |
+| m    | 6        | 5       | 1    | 6     |
++------+----------+---------+------+-------+
+
+==============================================================================
+ LEXICAL DIAGNOSTICS
+==============================================================================
+No lexical errors.
+
+==============================================================================
+ PHASE 2 - LEFT-MOST DERIVATION
+==============================================================================
+  0. (start symbol)                        
+       => <Program>
+  1. Program → StmtList                    
+       => <StmtList>
+  2. StmtList → Stmt StmtList              
+       => <Stmt> <StmtList>
+  3. Stmt → Decl                           
+       => <Decl> <StmtList>
+  4. Decl → Type DeclList ;                
+       => <Type> <DeclList> ; <StmtList>
+  5. Type → int                            
+       => int <DeclList> ; <StmtList>
+  6. DeclList → Declarator DeclTail        
+       => int <Declarator> <DeclTail> ; <StmtList>
+  7. Declarator → id DeclInit              
+       => int id <DeclInit> <DeclTail> ; <StmtList>
+  8. DeclInit → ε                          
+       => int n <DeclTail> ; <StmtList>
+  9. DeclTail → ε                          
+       => int n ; <StmtList>
+ 10. StmtList → Stmt StmtList              
+       => int n ; <Stmt> <StmtList>
+ 11. Stmt → Decl                           
+       => int n ; <Decl> <StmtList>
+ 12. Decl → Type DeclList ;                
+       => int n ; <Type> <DeclList> ; <StmtList>
+ 13. Type → float                          
+       => int n ; float <DeclList> ; <StmtList>
+ 14. DeclList → Declarator DeclTail        
+       => int n ; float <Declarator> <DeclTail> ; <StmtList>
+ 15. Declarator → id DeclInit              
+       => int n ; float id <DeclInit> <DeclTail> ; <StmtList>
+ 16. DeclInit → = Expr                     
+       => int n ; float f = <Expr> <DeclTail> ; <StmtList>
+ 17. Expr → Term ExprP                     
+       => int n ; float f = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 18. Term → Factor TermP                   
+       => int n ; float f = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 19. Factor → floatconst                   
+       => int n ; float f = floatconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 20. TermP → ε                             
+       => int n ; float f = 2.5 <ExprP> <DeclTail> ; <StmtList>
+ 21. ExprP → ε                             
+       => int n ; float f = 2.5 <DeclTail> ; <StmtList>
+ 22. DeclTail → ε                          
+       => int n ; float f = 2.5 ; <StmtList>
+ 23. StmtList → Stmt StmtList              
+       => int n ; float f = 2.5 ; <Stmt> <StmtList>
+ 24. Stmt → Assign ;                       
+       => int n ; float f = 2.5 ; <Assign> ; <StmtList>
+ 25. Assign → id = Expr                    
+       => int n ; float f = 2.5 ; id = <Expr> ; <StmtList>
+ 26. Expr → Term ExprP                     
+       => int n ; float f = 2.5 ; n = <Term> <ExprP> ; <StmtList>
+ 27. Term → Factor TermP                   
+       => int n ; float f = 2.5 ; n = <Factor> <TermP> <ExprP> ; <StmtList>
+ 28. Factor → id                           
+       => int n ; float f = 2.5 ; n = id <TermP> <ExprP> ; <StmtList>
+ 29. TermP → * Factor TermP                
+       => int n ; float f = 2.5 ; n = f * <Factor> <TermP> <ExprP> ; <StmtList>
+ 30. Factor → intconst                     
+       => int n ; float f = 2.5 ; n = f * intconst <TermP> <ExprP> ; <StmtList>
+ 31. TermP → ε                             
+       => int n ; float f = 2.5 ; n = f * 2 <ExprP> ; <StmtList>
+ 32. ExprP → ε                             
+       => int n ; float f = 2.5 ; n = f * 2 ; <StmtList>
+ 33. StmtList → Stmt StmtList              
+       => int n ; float f = 2.5 ; n = f * 2 ; <Stmt> <StmtList>
+ 34. Stmt → Decl                           
+       => int n ; float f = 2.5 ; n = f * 2 ; <Decl> <StmtList>
+ 35. Decl → Type DeclList ;                
+       => int n ; float f = 2.5 ; n = f * 2 ; <Type> <DeclList> ; <StmtList>
+ 36. Type → int                            
+       => int n ; float f = 2.5 ; n = f * 2 ; int <DeclList> ; <StmtList>
+ 37. DeclList → Declarator DeclTail        
+       => int n ; float f = 2.5 ; n = f * 2 ; int <Declarator> <DeclTail> ; <StmtList>
+ 38. Declarator → id DeclInit              
+       => int n ; float f = 2.5 ; n = f * 2 ; int id <DeclInit> <DeclTail> ; <StmtList>
+ 39. DeclInit → = Expr                     
+       => int n ; float f = 2.5 ; n = f * 2 ; int m = <Expr> <DeclTail> ; <StmtList>
+ 40. Expr → Term ExprP                     
+       => int n ; float f = 2.5 ; n = f * 2 ; int m = <Term> <ExprP> <DeclTail> ; <StmtList>
+ 41. Term → Factor TermP                   
+       => int n ; float f = 2.5 ; n = f * 2 ; int m = <Factor> <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 42. Factor → floatconst                   
+       => int n ; float f = 2.5 ; n = f * 2 ; int m = floatconst <TermP> <ExprP> <DeclTail> ; <StmtList>
+ 43. TermP → ε                             
+       => int n ; float f = 2.5 ; n = f * 2 ; int m = 3.14 <ExprP> <DeclTail> ; <StmtList>
+ 44. ExprP → ε                             
+       => int n ; float f = 2.5 ; n = f * 2 ; int m = 3.14 <DeclTail> ; <StmtList>
+ 45. DeclTail → ε                          
+       => int n ; float f = 2.5 ; n = f * 2 ; int m = 3.14 ; <StmtList>
+ 46. StmtList → ε                          
+       => int n ; float f = 2.5 ; n = f * 2 ; int m = 3.14 ;
+
+==============================================================================
+ SYNTAX DIAGNOSTICS
+==============================================================================
+Syntax OK - the token stream is a valid sentence of the grammar.
+
+==============================================================================
+ SEMANTIC DIAGNOSTICS
+==============================================================================
+[Semantic Error] line 5, col 1: Type mismatch - cannot assign a float expression to int variable 'n' (narrowing conversion)
+[Semantic Error] line 6, col 5: Type mismatch - cannot initialise int variable 'm' with a float expression (narrowing conversion)
+2 error(s), 0 warning(s).
+
+==============================================================================
+ SYMBOL TABLE (after semantic analysis)
+==============================================================================
++------+-------+--------+-------+-----------+-------------+
+| Name | Type  | Scope  | Level | Decl line | Initialised |
++------+-------+--------+-------+-----------+-------------+
+| n    | int   | global | 0     | 3         | yes         |
+| f    | float | global | 0     | 4         | yes         |
+| m    | int   | global | 0     | 6         | yes         |
++------+-------+--------+-------+-----------+-------------+
